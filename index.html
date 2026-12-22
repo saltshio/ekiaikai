@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>駅名標を愛する会</title>
 <meta name="description" content="世界中すべての駅名標掲載を目標に、駅名標の写真を集めて掲載するサイト。">
-<link rel="stylesheet" href="style.css?v=20261223">
+<link rel="stylesheet" href="style.css?v=20261223-2">
 </head>
 <body>
 <header id="topbar">
@@ -13,11 +13,30 @@
   <nav id="topnav" aria-label="メインナビゲーション"></nav>
 </header>
 <div id="drilldown" hidden></div>
-<main id="app" tabindex="-1"></main>
+<main id="app" tabindex="-1">
+  <!-- JSが動かなくても真っ白にならないための静的な初期表示。
+       読み込みが終わると app.js がこの中身を置き換える。 -->
+  <h1 class="pivot-title">駅名標を愛する会</h1>
+  <p class="notice">多くの画像を使用します。Wi-Fi環境での閲覧を強く推奨します。</p>
+  <p class="lead">世界中すべての駅名標掲載を目標に、2025年から始まった写真掲載サイトです。
+  駅名標のほか、バス停や駅の料金表なども収集しています。写真の提供も受け付けています（4:3比率を強く推奨）。</p>
+  <p class="lead" id="boot-status">読み込み中です…</p>
+  <noscript><p class="lead">このサイトの表示にはJavaScriptが必要です。ブラウザの設定でJavaScriptを有効にしてください。</p></noscript>
+</main>
 <footer id="sitefooter">
   <p>駅名標を愛する会 -ekiaikai- | since 2025.09.07 / from Matsudo, Chiba, Japan</p>
 </footer>
-<script src="parser.js?v=20261223"></script>
-<script src="app.js?v=20261223"></script>
+<script src="parser.js?v=20261223-2"></script>
+<script src="app.js?v=20261223-2"></script>
+<script>
+/* parser.js / app.js が読み込めなかった場合の見張り。
+   正常時は app.js が window.__ekimeihyoStarted を立てる。 */
+if (!window.__ekimeihyoStarted) {
+  var st = document.getElementById("boot-status");
+  if (st) st.innerHTML = "サイトのプログラム（parser.js / app.js）を読み込めませんでした。" +
+    "index.html と同じ場所に parser.js と app.js があるか確認してください。" +
+    "zipを展開した中身を、フォルダで包まずにそのまま置くのが正しい配置です。";
+}
+</script>
 </body>
 </html>

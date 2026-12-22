@@ -3,6 +3,7 @@
    データは data/index.txt（目次）と data/routes/*.txt（路線）を読むだけ。
    駅・路線の追加はテキストファイルの編集のみで完結する。 */
 
+window.__ekimeihyoStarted = true; // index.html の見張り用（app.js自体は読み込めた印）
 const app = document.getElementById("app");
 const topnav = document.getElementById("topnav");
 const drill = document.getElementById("drilldown");
@@ -16,7 +17,16 @@ function esc(s){
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-/* 目次・路線ファイルの読み方は parser.js（EkimeihyoData）にまとめている */
+/* 目次・路線ファイルの読み方は parser.js（EkimeihyoData）にまとめている。
+   parser.js が無い／古いとここで例外になって真っ白になるため、先に確認して案内を出す。 */
+if (typeof EkimeihyoData === "undefined" || !EkimeihyoData.parseIndex || !EkimeihyoData.parseRoute) {
+  app.innerHTML = `<h1 class="pivot-title">駅名標を愛する会</h1>
+    <p class="lead">データ読み取り用ファイル（parser.js）を読み込めませんでした。</p>
+    <p class="lead">index.html と同じ場所に parser.js があるか確認してください。
+    zipを展開した中身を、フォルダで包まずにそのまま置くのが正しい配置です。
+    ファイルを差し替えた直後の場合は、再読み込み（Ctrl+F5）も試してください。</p>`;
+  throw new Error("parser.js (EkimeihyoData) is not loaded");
+}
 const parseIndex = EkimeihyoData.parseIndex;
 const parseRoute = EkimeihyoData.parseRoute;
 /* 乗り換えはデータベース名（ファイル名）でも路線名でも指定できる。
@@ -74,6 +84,7 @@ function renderDrill(){
     html += `<li><button class="item${isLeaf ? " leaf" : ""}" data-name="${esc(child.name)}">` +
             esc(child.name) + (isLeaf ? "" : `<span class="arrow">›</span>`) + `</button></li>`;
   }
+  if(!parent.children.length) html += `<li class="empty">まだ登録がありません</li>`;
   html += "</ul>";
   drill.innerHTML = html;
   drill.hidden = false;
@@ -109,9 +120,13 @@ function renderHome(){
     <p class="notice">多くの画像を使用します。Wi-Fi環境での閲覧を強く推奨します。</p>
     <p class="lead">世界中すべての駅名標掲載を目標に、2025年から始まった写真掲載サイトです。
     駅名標のほか、バス停や駅の料金表なども収集しています。写真の提供も受け付けています（4:3比率を強く推奨）。</p>
-    <p class="lead">現在 ${leaves.length} 路線を掲載中です。</p>
+    <p class="lead">現在 ${leaves.length} 路線を掲載中です。${leaves.length ? "" : "路線データはまだ登録されていません。"}</p>
     <div class="tiles">${tiles}</div>
-    <p class="lead">上のメニュー、またはタイルから各セクションへどうぞ。</p>`;
+    ${sections.length
+      ? `<p class="lead">上のメニュー、またはタイルから各セクションへどうぞ。</p>`
+      : `<p class="lead">目次（data/index.txt）から項目を読み取れませんでした。
+         ファイルが空になっていないか、配置が data/index.txt になっているか確認してください。
+         書き方の例はREADMEにあります。</p>`}`;
   app.querySelectorAll("[data-section]").forEach(b => {
     b.addEventListener("click", () => {
       const node = tree.find(n => n.name === b.dataset.section);
@@ -214,7 +229,16 @@ async function route(){
     renderHome();
   }
 }
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => {
+  route().catch(showFatal);
+});
+function showFatal(e){
+  app.innerHTML = `<h1 class="pivot-title">駅名標を愛する会</h1>
+    <p class="lead">表示中にエラーが起きました。再読み込みしても直らない場合は、
+    ファイル配置（index.html と同じ場所に app.js / parser.js / style.css、
+    data/index.txt、data/routes/、photos/ があるか）を確認してください。</p>
+    <p class="lead">エラー内容: ${esc(e && e.message ? e.message : String(e))}</p>`;
+}
 
 /* ---------- 起動 ---------- */
 (async function init(){
@@ -224,10 +248,19 @@ window.addEventListener("hashchange", route);
     tree = parseIndex(await res.text());
   }catch(e){
     app.innerHTML = `<h1 class="pivot-title">駅名標を愛する会</h1>
-      <p class="lead">data/index.txt を読み込めませんでした。ローカルで開く場合は簡易サーバー経由で表示してください（README参照）。</p>`;
+      <p class="lead">目次ファイル（data/index.txt）を読み込めませんでした。</p>
+      <p class="lead">確認してほしいこと:
+      (1) index.html と同じ場所に data フォルダがあり、その中に index.txt があるか
+      (2) ファイル名が index.txt になっているか（index.txt.txt になっていないか）
+      (3) ローカルで開いている場合は、ファイル直接オープンではなく簡易サーバー経由か（README参照）</p>
+      <p class="lead">エラー内容: ${esc(e && e.message ? e.message : String(e))}</p>`;
     return;
   }
-  leaves = EkimeihyoData.collectLeaves(tree);
-  renderTopnav();
-  route();
+  try{
+    leaves = EkimeihyoData.collectLeaves(tree);
+    renderTopnav();
+    await route();
+  }catch(e){
+    showFatal(e);
+  }
 })();

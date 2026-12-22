@@ -51,6 +51,7 @@ button{font:inherit;background:none;border:none;color:var(--fg);cursor:pointer;p
 #drilldown .item:hover{color:var(--accent)}
 #drilldown .item .arrow{color:var(--accent);margin-left:.7rem;font-size:1.1rem}
 #drilldown .item.leaf{color:#fff}
+#drilldown .empty{color:var(--muted);font-size:1.05rem;padding:.3rem 0}
 #drilldown .crumbs{color:var(--muted);font-size:.9rem;margin-bottom:.4rem;letter-spacing:.05em}
 
 /* 本文 */

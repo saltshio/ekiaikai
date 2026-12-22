@@ -3,6 +3,12 @@
    保存は File System Access API が使えれば上書き、使えなければダウンロード。
    編集中の内容はブラウザに自動保存される（閉じても残る）。 */
 
+if (typeof EkimeihyoData === "undefined") {
+  document.body.insertAdjacentHTML("afterbegin",
+    "<p style=\"padding:1rem\">データ読み取り用ファイル（parser.js）を読み込めませんでした。" +
+    "editor.html と同じ場所に parser.js があるか確認してください。</p>");
+  throw new Error("parser.js (EkimeihyoData) is not loaded");
+}
 const D = EkimeihyoData;
 const $ = id => document.getElementById(id);
 function esc(s){
@@ -430,8 +436,9 @@ if(!restoreIndex()){
   indexRows = [
     {depth: 0, name: "ホーム", file: ""},
     {depth: 0, name: "JR線", file: ""},
-    {depth: 1, name: "JR東日本", file: ""},
-    {depth: 2, name: "東海道本線", file: "tokaido"}
+    {depth: 0, name: "私鉄", file: ""},
+    {depth: 0, name: "世界", file: ""},
+    {depth: 0, name: "おまけ", file: ""}
   ];
 }
 renderIndexForm();

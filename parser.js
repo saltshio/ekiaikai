@@ -70,7 +70,7 @@ const EkimeihyoData = (() => {
     let cur = null;        // 編集中の駅
     let inComment = false; // コメント本文の中か
 
-    for (const raw of String(text || "").replace(/\r\n?/g, "\n").split("\n")) {
+    for (const raw of String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n")) {
       const line = raw.replace(/\s+$/, "");
 
       /* 旧形式の見出しも受ける */
@@ -149,7 +149,7 @@ const EkimeihyoData = (() => {
   }
 
   /* ---------- 目次ファイルを読む ----------
-     書き方: 字下げ（スペース2つ、またはタブ）で階層を表す。
+     書き方: 字下げ（スペース2つ／タブ1つ／全角スペース1つ）で階層を表す。行頭の - や ・、コメント行（# や //）も可。
      路線ファイルがある項目は名前の後ろに | ファイル名 と書く。
      例:
        JR線
@@ -159,14 +159,36 @@ const EkimeihyoData = (() => {
   function parseIndex(text) {
     const roots = [];
     const stack = [{ indent: -1, children: roots }];
-    for (const raw of String(text || "").replace(/\r\n?/g, "\n").split("\n")) {
-      if (!raw.trim() || raw.trim().startsWith("!") || raw.trim().startsWith("#")) continue;
-      const indent = raw.match(/^[\s　]*/)[0].replace(/\t/g, "  ").length;
-      let body = raw.trim().replace(/^[-・]\s*/, "");
+    /* ファイル名の正規化: パスや .txt 拡張子、引用符が付いていても受ける */
+    function normalizeFile(f) {
+      return String(f || "").trim()
+        .replace(/^["'「『]|["'」』]$/g, "")
+        .replace(/^.*[\\/]/, "")
+        .replace(/\.txt$/i, "");
+    }
+    for (const raw0 of String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n")) {
+      const trimmed = raw0.trim();
+      /* 空行・コメント行（# // ! で始まる行）は読み飛ばす */
+      if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("//") || trimmed.startsWith("!")) continue;
+      /* 字下げ幅: タブ・全角スペースは2、半角スペース等は1として数える。
+         スペース2つ＝タブ1つ＝全角スペース1つ、どれで書いても同じ階層になる。 */
+      let indent = 0;
+      for (const ch of raw0.match(/^[\s\u3000]*/)[0]) {
+        indent += (ch === "\t" || ch === "\u3000") ? 2 : 1;
+      }
+      /* 行頭の箇条書き記号（- ・ * • – — >）は無視する */
+      let body = trimmed.replace(/^[-・*•–—>]\s*/, "").trim();
+      if (!body) continue;
       let file = null;
-      let m = body.match(/^(.*?)\s*[（(]\s*([A-Za-z0-9._-]+)\s*[）)]\s*$/);
-      if (!m) m = body.match(/^(.*?)\s*\|\s*([A-Za-z0-9._-]+)\s*$/);
-      if (m) { body = m[1].trim(); file = m[2]; }
+      let m = body.match(/^(.*?)\s*[（(]\s*([A-Za-z0-9._\\/-]+)\s*[）)]\s*$/)
+           || body.match(/^(.*?)\s*[|｜]\s*([A-Za-z0-9._\\/-]+)\s*$/)
+           || body.match(/^(.*?)\s*[:：]\s*([A-Za-z0-9._\\/-]+)\s*$/)
+           || body.match(/^(.*?)\t+\s*([A-Za-z0-9._\\/-]+)\s*$/)
+           || body.match(/^(.*?)\s{2,}([A-Za-z0-9._\\/-]+)\s*$/);
+      if (m && m[1].trim()) { body = m[1].trim(); file = normalizeFile(m[2]) || null; }
+      /* 末尾の「:」「：」だけが付いた見出しも受ける */
+      body = body.replace(/[:：]$/, "").trim();
+      if (!body) continue;
       const node = { name: body, file, children: [] };
       while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
       stack[stack.length - 1].children.push(node);
