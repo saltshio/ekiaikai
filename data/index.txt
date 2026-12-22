@@ -1,4 +1,138 @@
+JR
+  JR北海道
+    函館本線 | hakodate
+    空港線 | shinchitose
+    北海道新幹線 | hokkaido
+  JR東日本
+    東海道本線 | tokaido-jre
+    東北本線 | tohoku
+    中央東線 | chuo-jre
+    総武本線 | sobu
+    奥羽本線 | ou
+    羽越本線 | uetsu
+    信越本線 | shinetsu
+    吾妻線 | agatsuma
+    我孫子支線 | abiko
+    飯山線 | iiyama
+    石巻線 | ishinomaki
+    五日市線 | itsukaichi
+    内房線 | uchibo
+    青梅線 | ome
+    大湊線 | ominato
+    男鹿線 | oga
+    鹿島線 | kashima
+    川越線 | kawagoe
+    京浜東北線 | keto
+    京葉線 | keiyo
+    久留里線 | kururi
+    小海線 | koumi
+    五能線 | gonou
+    埼京線 | saikyo
+    相模線 | sagami
+    上越線 | joetsu
+    湘南新宿ライン | shonan
+    常磐線 | joban
+    常磐線 (快速) | joban
+    常磐線 (各停) | joban-local
+    水郡線 | suigun
+    仙山線 | senzan
+    仙石線 | senseki
+    相鉄・JR直通線 | hazawa
+    総武線 (快速) | sobu
+    総武線 (各停) | sobu-local
+    外房線 | sotobo
+    高崎線 | takasaki
+    津軽線 | tsugaru
+    中央線 (快速) | chuo-jre
+    中央線 (各停) | chuo-local
+    鶴見線 | tsurumi
+    東金線 | togane
+    成田線 | narita
+    南武線 | nanbu
+    根岸線 | negishi
+    浜川崎支線 | hamakawasaki
+    八高線 | hachiko
+    八戸線 | hachinohe
+    常陸太田支線 | hitachiota
+    水戸線 | mito
+    武蔵野線 | musashino
+    山手線 | yamanote
+    横須賀線 | yokosuka
+    横浜線 | yokohama
+    利府支線 | rifu
+    両毛線 | ryoumou
+  JR東海
+    東海道線 (静岡地区) | tokaido-shizuoka
+    東海道線 (名古屋地区) | tokaido-nagoya
+    中央西線 | chuo-jrc
+    関西本線 | kansai-jrc
+    高山本線 | takayama
+    紀勢本線 | kisei-jrc
+    飯田線 | iida
+    御殿場線 | gotenba
+    武豊線 | taketoyo
+    身延線 | minobu
+    名松線 | meisho
+  JR西日本
+    東海道本線 | tokaido-jrw
+    山陽本線 | sanyo-jrw
+    山陰本線 | sanin
+    関西本線 | kansai-jrw
+    北陸本線 | hokuriku
+    紀勢本線 | kisei-jrw
+    赤穂線 | ako
+    因美線 | inbi
+    大阪環状線 | osakakanjo
+    おおさか東線 | osakahigashi
+    加古川線 | kakogawa
+    関西空港線 | kansaikuko
+    学研都市線 | gakkentoshi
+    姫新線 | kishin
+    草津線 | kusatsu
+    芸備線 | geibi
+    湖西線 | kosei
+    境線 | sakai
+    桜島線 | sakurajima
+    瀬戸大橋線 | setoohashi
+    津山線 | tsuyama
+    奈良線 | nara
+    伯備線 | hakubi
+    羽衣線 | hagoromo
+    阪和線 | hanwa
+    播但線 | bantan
+    福知山線 | fukuchiyama
+    桃太郎線 | momotarou
+    和歌山線 | wakayama
+  JR四国
+    高徳線 | koutoku
+    瀬戸大橋線 | setoohashi
+    予讃線 | yosan
+  JR九州
+    鹿児島本線 | kagoshima
+    日豊本線 | nippo
+    大村線 | omura
+    長与支線 | nagayo
+    指宿枕崎線 | ibusuki
 私鉄
   大手私鉄
     近鉄
       近鉄志摩線 | shima
+地下鉄
+  日本
+    東京メトロ
+    都営地下鉄
+    Osaka Metro
+    名古屋市営地下鉄
+    仙台市地下鉄
+    横浜市営地下鉄
+    京都市営地下鉄
+新幹線
+  東海道新幹線 | tokaidoshinkansen
+  山陽新幹線 | sanyoshinkansen
+  東北新幹線 | tohokushinkansen
+  上越新幹線 | joetsushinkansen
+  北陸新幹線 | hokurikushinkansen
+  秋田新幹線 | akitashinkansen
+世界
+  マレーシア
+  フィンランド

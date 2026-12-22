@@ -1,0 +1,22 @@
+title: 奥羽本線
+
+station: 四ツ小屋駅
+photos: IMG_20260811_174002.jpg IMG_20260811_174011.jpg
+
+station: 秋田駅
+photos: IMG_20260811_162408.jpg IMG_20260811_162347.jpg IMG_20260811_163153.jpg
+transfers: uetsu akitashinkansen
+
+station: 大久保駅
+photos: IMG_20260811_152638.jpg
+
+station: 弘前駅
+photos: IMG_20260810_130845.jpg IMG_20260810_131832_1.jpg IMG_20260810_130820.jpg IMG_20260810_131529.jpg
+transfers: kounan
+
+station: 新青森駅
+photos: IMG_20260810_105327.jpg
+
+station: 青森駅
+photos: IMG_20260809_181234.jpg
+transfers: aoimori tsugaru tohokushinkansen

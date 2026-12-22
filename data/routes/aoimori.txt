@@ -1,0 +1,17 @@
+title: 青い森鉄道線
+
+station: 八戸駅
+photos: IMG_20260808_172315.jpg IMG_20260808_171820.jpg
+transfers: hachinohe hayabusa
+
+station: 西平内駅
+photos: IMG_20260809_172343.jpg IMG_20260809_172234.jpg
+
+station: 浅虫温泉駅
+photos: IMG_20260809_173723.jpg IMG_20260809_173828.jpg
+
+station: 青森駅
+photos: IMG_20260809_181552.jpg
+transfers: ou tohokushinkansen
+comment:
+終点。

@@ -1,0 +1,16 @@
+title: 大湊線
+
+station: 陸奥横浜駅
+photos: IMG_20260809_104903.jpg IMG_20260809_104910.jpg IMG_20260809_105038.jpg
+comment:
+「日本一の菜の花の駅」らしい。
+
+station: 下北駅
+photos: IMG_20260809_150933.jpg IMG_20260809_151050.jpg
+comment:
+本州最北端の駅。
+
+station: 大湊駅
+photos: IMG_20260809_142312.jpg IMG_20260809_142548.jpg IMG_20260809_142555.jpg IMG_20260809_142628.jpg
+comment:
+終点駅。本州の終着駅を名乗っている。
