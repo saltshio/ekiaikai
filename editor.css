@@ -80,3 +80,13 @@
   .previewcol{position:static}
   #preview .station{grid-template-columns:1fr}
 }
+
+/* 写真1枚ごとの行（ファイル名＋撮影者） */
+.photo-list{display:flex;flex-direction:column;gap:.4rem;margin-top:.35rem}
+.photo-row{display:flex;gap:.4rem;align-items:center}
+.photo-row input{background:#fff;color:#000;border:none;padding:.5rem .6rem;font:inherit;font-size:.98rem;font-weight:300;min-width:0}
+.photo-row input:focus{outline:3px solid var(--accent)}
+.photo-row .pfile{flex:1.4;font-family:Consolas,monospace;font-size:.92rem}
+.photo-row .pcredit{flex:1}
+.photo-row .iconbtn{flex:none;width:2rem;height:2rem}
+.photo-actions{display:flex;gap:.5rem;margin-top:.5rem}

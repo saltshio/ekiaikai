@@ -119,7 +119,7 @@ function renderHome(){
     <h1 class="pivot-title">駅名標を愛する会</h1>
     <p class="notice">多くの画像を使用します。Wi-Fi環境での閲覧を強く推奨します。</p>
     <p class="lead">世界中すべての駅名標掲載を目標に、2025年から始まった写真掲載サイトです。
-    駅名標のほか、バス停や駅の料金表なども収集しています。写真の提供も受け付けています（4:3比率を強く推奨）。</p>
+    駅名標のほか、バス停や駅の料金表なども収集しています。写真の提供も受け付けています（縦横比はそのまま表示されます）。</p>
     <p class="lead">現在 ${leaves.length} 路線を掲載中です。${leaves.length ? "" : "路線データはまだ登録されていません。"}</p>
     <div class="tiles">${tiles}</div>
     ${sections.length
@@ -164,15 +164,20 @@ async function renderRoute(file){
   app.querySelectorAll(".carousel").forEach(initCarousel);
 }
 function stationHtml(st, i){
-  const photos = st.photos.length ? st.photos : [""];
-  const slides = photos.map(p => p
-    ? `<img src="photos/${esc(p)}" alt="${esc(st.name)}駅の駅名標" loading="lazy"
-         onerror="this.outerHTML='<div class=placeholder>${esc(p)}<br>写真未配置</div>'">`
+  const photos = st.photos.length ? st.photos : [{file: "", photographer: ""}];
+  /* 撮影者は写真ごとに切り替わる（写真ごとの指定 → 駅共通 → 非表示） */
+  const credits = photos.map(p => EkimeihyoData.photoPhotographer(st, p));
+  const slides = photos.map(p => p.file
+    ? `<img src="photos/${esc(p.file)}" alt="${esc(st.name)}駅の駅名標" loading="lazy"
+         onerror="this.outerHTML='<div class=placeholder>${esc(p.file)}<br>写真未配置</div>'">`
     : `<div class="placeholder">写真未配置</div>`).join("");
   const nav = photos.length > 1
     ? `<button class="navbtn prev" aria-label="前の写真">‹</button>
        <button class="navbtn next" aria-label="次の写真">›</button>
        <span class="counter">1 / ${photos.length}</span>` : "";
+  const creditHtml = credits.some(Boolean)
+    ? `<p class="photographer" data-credits="${esc(JSON.stringify(credits))}"${credits[0] ? "" : " hidden"}>撮影: ${esc(credits[0])}</p>`
+    : "";
   const transfers = st.transfers.map(t => {
     const r = EkimeihyoData.resolveTransfer(t, leaves);
     return r.file
@@ -183,7 +188,7 @@ function stationHtml(st, i){
   <section class="station" id="station-${i}">
     <div>
       <div class="carousel" data-count="${photos.length}">${slides}${nav}</div>
-      ${st.photographer && st.photographer.trim() ? `<p class="photographer">撮影: ${esc(st.photographer.trim())}</p>` : ""}
+      ${creditHtml}
     </div>
     <div>
       <h3>${esc(st.name)}</h3>
@@ -197,6 +202,12 @@ function stationHtml(st, i){
 }
 function initCarousel(el){
   const slides = [...el.children].filter(c => c.tagName === "IMG" || c.classList.contains("placeholder"));
+  /* 写真ごとの撮影者クレジット（カルーセルの直後にある要素） */
+  const creditEl = el.parentElement ? el.parentElement.querySelector(".photographer") : null;
+  let credits = [];
+  if(creditEl){
+    try{ credits = JSON.parse(creditEl.dataset.credits || "[]"); }catch(e){ credits = []; }
+  }
   if(slides.length <= 1) return;
   let idx = 0;
   const counter = el.querySelector(".counter");
@@ -204,6 +215,11 @@ function initCarousel(el){
     idx = (n + slides.length) % slides.length;
     slides.forEach((s,i) => s.style.display = i === idx ? "" : "none");
     if(counter) counter.textContent = (idx+1) + " / " + slides.length;
+    if(creditEl){
+      const credit = credits[idx] || "";
+      creditEl.hidden = !credit;
+      creditEl.textContent = credit ? "撮影: " + credit : "";
+    }
   }
   el.querySelector(".prev").addEventListener("click", () => show(idx-1));
   el.querySelector(".next").addEventListener("click", () => show(idx+1));

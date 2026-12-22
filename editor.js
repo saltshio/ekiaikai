@@ -116,14 +116,16 @@ function stationCard(st, i){
     <label class="field">駅名
       <input data-k="name" type="text" value="${esc(st.name)}" placeholder="例: 東京">
     </label>
-    <div class="photorow">
-      <label class="field">写真ファイル名（空白区切り・複数可）
-        <input data-k="photos" type="text" value="${esc(st.photos.join(" "))}" placeholder="例: tokyo1.jpg tokyo2.jpg">
-      </label>
-      <button class="btn small" data-act="pickphoto" title="写真ファイルを選んで名前を入れる">写真を選ぶ</button>
+    <div class="field">写真（1枚ごとにファイル名と撮影者）
+      <div class="photo-list"></div>
+      <div class="photo-actions">
+        <button class="btn small" data-act="addphoto">＋ 写真を追加</button>
+        <button class="btn small" data-act="pickphoto" title="写真ファイルを選んで名前を入れる">写真を選ぶ</button>
+      </div>
+      <small>撮影者は写真ごとに書けます。空欄の写真は下の「駅共通の撮影者」が付きます。それも空欄ならクレジットは表示されません</small>
     </div>
-    <label class="field">撮影者（任意・空欄でもOK）
-      <input data-k="photographer" type="text" value="${esc(st.photographer)}" placeholder="空欄ならクレジットは表示されません">
+    <label class="field">駅共通の撮影者（任意・空欄でもOK）
+      <input data-k="photographer" type="text" value="${esc(st.photographer)}" placeholder="写真ごとに撮影者が無いときに表示されます">
     </label>
     <label class="field">駅番号（空白区切り・複数可）
       <input data-k="number" type="text" value="${esc(st.number)}" placeholder="例: JT01 JO19">
@@ -140,10 +142,42 @@ function stationCard(st, i){
       <textarea data-k="comment" rows="4">${esc(st.comment)}</textarea>
     </label>`;
 
+  /* 写真1枚ごとの行（ファイル名＋撮影者、並べ替え・削除可） */
+  const photoList = card.querySelector(".photo-list");
+  if(!st.photos.length) st.photos.push({file: "", photographer: ""});
+  st.photos.forEach((photo, pi) => {
+    const row = document.createElement("div");
+    row.className = "photo-row";
+    row.innerHTML = `
+      <input class="pfile" type="text" value="${esc(photo.file)}" placeholder="ファイル名 例: tokyo1.jpg" title="写真ファイル名">
+      <input class="pcredit" type="text" value="${esc(photo.photographer)}" placeholder="撮影者（任意）" title="この写真の撮影者。空欄なら駅共通の撮影者">
+      <button class="iconbtn" data-pact="up" title="上へ">↑</button>
+      <button class="iconbtn" data-pact="down" title="下へ">↓</button>
+      <button class="iconbtn danger" data-pact="del" title="この写真を削除">✕</button>`;
+    row.querySelector(".pfile").addEventListener("input", e => {
+      photo.file = e.target.value.trim();
+      renderRoutePreview(); autosave();
+    });
+    row.querySelector(".pcredit").addEventListener("input", e => {
+      photo.photographer = e.target.value;
+      renderRoutePreview(); autosave();
+    });
+    row.querySelectorAll("[data-pact]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.pact;
+        if(act === "up" && pi > 0) [st.photos[pi-1], st.photos[pi]] = [st.photos[pi], st.photos[pi-1]];
+        if(act === "down" && pi < st.photos.length - 1) [st.photos[pi+1], st.photos[pi]] = [st.photos[pi], st.photos[pi+1]];
+        if(act === "del") st.photos.splice(pi, 1);
+        renderRouteForm(); autosave();
+      });
+    });
+    photoList.appendChild(row);
+  });
+
   card.querySelectorAll("[data-k]").forEach(input => {
     input.addEventListener("input", () => {
       const k = input.dataset.k;
-      if(k === "photos" || k === "transfers") st[k] = D.splitList(input.value);
+      if(k === "transfers") st[k] = D.splitList(input.value);
       else st[k] = input.value;
       renderRoutePreview();
       autosave();
@@ -165,13 +199,21 @@ function stationCard(st, i){
         renderRouteForm(); autosave();
         return;
       }
+      if(act === "addphoto"){
+        st.photos.push({file: "", photographer: ""});
+        renderRouteForm(); autosave();
+        const rows = document.querySelectorAll(".station-card")[i].querySelectorAll(".photo-row .pfile");
+        if(rows.length) rows[rows.length - 1].focus();
+        return;
+      }
       if(act === "pickphoto"){
         const picker = $("photo-picker");
         picker.onchange = () => {
           const names = [...picker.files].map(f => f.name);
           picker.value = "";
           if(names.length){
-            st.photos = st.photos.concat(names);
+            st.photos = st.photos.filter(p => p.file)
+              .concat(names.map(name => ({file: name, photographer: ""})));
             renderRouteForm(); autosave();
           }
         };
@@ -187,13 +229,22 @@ function stationCard(st, i){
 function renderRoutePreview(){
   const toc = route.stations.map(st => `<li>${esc(st.name || "（駅名未入力）")}</li>`).join("");
   const stations = route.stations.map(st => {
-    const photo = st.photos.length
-      ? `<img src="photos/${esc(st.photos[0])}" alt="" onerror="this.outerHTML='<div class=placeholder>${esc(st.photos.join(" "))}<br>写真未配置</div>'">`
+    const realPhotos = st.photos.filter(p => p.file);
+    const first = realPhotos[0];
+    const photo = first
+      ? `<img src="photos/${esc(first.file)}" alt="" onerror="this.outerHTML='<div class=placeholder>${esc(realPhotos.map(p => p.file).join(" "))}<br>写真未配置</div>'">`
       : `<div class="placeholder">写真未配置</div>`;
-    const counter = st.photos.length > 1 ? `<span class="counter">1 / ${st.photos.length}</span>` : "";
+    const counter = realPhotos.length > 1 ? `<span class="counter">1 / ${realPhotos.length}</span>` : "";
+    const credit = first ? D.photoPhotographer(st, first) : "";
+    const creditList = realPhotos.length > 1
+      ? `<p class="photographer">${realPhotos.map((p, pi) => {
+          const c = D.photoPhotographer(st, p);
+          return `${pi + 1}枚目: ${c ? "撮影 " + esc(c) : "クレジットなし"}`;
+        }).join(" ／ ")}</p>`
+      : "";
     return `<section class="station">
       <div><div class="carousel">${photo}${counter}</div>
-      ${st.photographer && st.photographer.trim() ? `<p class="photographer">撮影: ${esc(st.photographer.trim())}</p>` : ""}</div>
+      ${credit ? `<p class="photographer">撮影: ${esc(credit)}</p>` : ""}${creditList}</div>
       <div><h3>${esc(st.name || "（駅名未入力）")}</h3>
       <p class="comment">${esc(st.comment)}</p></div>
       <dl class="meta">
@@ -221,7 +272,7 @@ function restoreAutosave(){
   try{
     const saved = JSON.parse(localStorage.getItem("ekimeihyo-editor-route") || "null");
     if(saved && saved.route && (saved.route.title || saved.route.stations.length)){
-      route = saved.route; routeFile = saved.routeFile || "";
+      route = D.normalizeRoute(saved.route); routeFile = saved.routeFile || "";
       return true;
     }
   }catch(e){}

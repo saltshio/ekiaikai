@@ -104,17 +104,18 @@ button{font:inherit;background:none;border:none;color:var(--fg);cursor:pointer;p
 .station .meta a:hover{text-decoration:underline}
 .station .meta .transfer-unregistered{border-bottom:1px dotted var(--muted)}
 
-/* カルーセル */
-.carousel{position:relative;background:#1a1a1a;aspect-ratio:4/3;overflow:hidden}
-.carousel img{width:100%;height:100%;object-fit:cover;display:block}
+/* カルーセル: 横幅はカラム幅に固定、縦は元画像の縦横比そのまま（切り抜き・引き伸ばしなし） */
+.carousel{position:relative;background:#1a1a1a}
+.carousel img{width:100%;height:auto;display:block}
 .carousel .placeholder{
-  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
   color:var(--muted);font-size:1rem;letter-spacing:.05em;text-align:center;padding:1rem;
 }
+/* 送りボタンは写真の高さ全体に伸ばす。高さが変わってもクリック位置がずれない */
 .carousel .navbtn{
-  position:absolute;top:50%;transform:translateY(-50%);
-  background:rgba(0,0,0,.55);color:#fff;font-size:1.6rem;line-height:1;
-  width:2.6rem;height:3.4rem;
+  position:absolute;top:0;bottom:0;
+  background:rgba(0,0,0,.35);color:#fff;font-size:1.6rem;line-height:1;
+  width:2.6rem;
 }
 .carousel .navbtn:hover{background:var(--accent)}
 .carousel .prev{left:0}.carousel .next{right:0}

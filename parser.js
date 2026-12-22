@@ -8,8 +8,10 @@
      description: 東京から神戸までを結ぶ、日本の大動脈。
 
      station: 東京
-     photos: tokyo1.jpg tokyo2.jpg
-     photographer: ○○
+     photos: tokyo1.jpg@撮影者A tokyo2.jpg@撮影者B tokyo3.jpg
+       （写真ごとに「ファイル名@撮影者」と書ける。@撮影者を付けなければ
+         下の photographer: がその写真にも付く。それも無ければクレジット非表示）
+     photographer: ○○   ← 駅共通の撮影者（任意）
      number: JT01 JO19
      transfers: yamanote keihin-tohoku
        （乗り換えは路線ファイル名＝データベース名で書くのが推奨。
@@ -39,6 +41,59 @@ const EkimeihyoData = (() => {
       .split(/[\s、,，・/]+/)
       .map(s => s.trim())
       .filter(Boolean);
+  }
+
+  /* 写真1枚分の指定を読む: 「ファイル名@撮影者」または「ファイル名」。
+     ファイル名自体に @ が入っている場合（例: a@2x.jpg、file@name.jpg@撮影者）に
+     誤って割らないよう、最後の @ で割り、@ の前が画像拡張子で終わる場合だけ
+     撮影者付きとして扱う。拡張子の無いファイル名では最後の @ で割る。 */
+  const PHOTO_EXT = /\.(jpe?g|png|gif|webp|avif|bmp|svg|heic|heif)$/i;
+  function parsePhotoToken(token) {
+    const t = String(token || "").trim();
+    const at = t.lastIndexOf("@");
+    if (at > 0 && at < t.length - 1) {
+      const file = t.slice(0, at);
+      const photographer = t.slice(at + 1).trim();
+      if (photographer && (PHOTO_EXT.test(file) || !PHOTO_EXT.test(t))) {
+        return { file, photographer };
+      }
+    }
+    return { file: t, photographer: "" };
+  }
+  /* 写真リストの文字列（空白・読点・カンマ区切り）を [{file, photographer}] にする */
+  function parsePhotos(value) {
+    return splitList(value).map(parsePhotoToken).filter(p => p.file);
+  }
+  /* 写真1枚分を書き出す形にする。撮影者名の空白は区切りと紛れるので取り除く */
+  function formatPhoto(photo) {
+    if (!photo) return "";
+    if (typeof photo === "string") return photo;
+    const credit = String(photo.photographer || "").replace(/\s+/g, "");
+    return credit ? photo.file + "@" + credit : photo.file;
+  }
+  /* その写真に表示する撮影者: 写真ごとの指定 → 駅共通 → 空（非表示） */
+  function photoPhotographer(station, photo) {
+    const own = photo && typeof photo === "object" ? String(photo.photographer || "").trim() : "";
+    if (own) return own;
+    return String((station && station.photographer) || "").trim();
+  }
+  /* 旧形式（photos が文字列配列）の駅データを現在の形にそろえる。
+     編集ページの自動保存データなど、古い形が残っていても読めるようにする */
+  function normalizeStation(st) {
+    if (!st) return st;
+    st.photos = (st.photos || []).map(p =>
+      typeof p === "string" ? parsePhotoToken(p)
+        : { file: String(p.file || ""), photographer: String(p.photographer || "") }
+    ).filter(p => p.file);
+    st.photographer = st.photographer || "";
+    st.transfers = st.transfers || [];
+    st.number = st.number || "";
+    st.comment = st.comment || "";
+    return st;
+  }
+  function normalizeRoute(route) {
+    if (route && Array.isArray(route.stations)) route.stations.forEach(normalizeStation);
+    return route;
   }
 
   /* ラベル行かどうか判定する。戻り値 {label, value} か null */
@@ -101,7 +156,7 @@ const EkimeihyoData = (() => {
           continue;
         }
         if (!cur) continue; // 駅の前の項目は無視
-        if (label === "写真") { cur.photos = splitList(value); inComment = false; continue; }
+        if (label === "写真") { cur.photos = parsePhotos(value); inComment = false; continue; }
         if (label === "撮影者") { cur.photographer = value; inComment = false; continue; }
         if (label === "駅番号") { cur.number = splitList(value).join(" "); inComment = false; continue; }
         if (label === "乗り換え") { cur.transfers = splitList(value); inComment = false; continue; }
@@ -136,7 +191,8 @@ const EkimeihyoData = (() => {
     for (const st of route.stations) {
       out.push("");
       out.push("station: " + (st.name || ""));
-      if (st.photos && st.photos.length) out.push("photos: " + st.photos.join(" "));
+      const photoText = (st.photos || []).map(formatPhoto).filter(Boolean).join(" ");
+      if (photoText) out.push("photos: " + photoText);
       if (st.photographer && st.photographer.trim()) out.push("photographer: " + st.photographer.trim());
       if (st.number) out.push("number: " + st.number);
       if (st.transfers && st.transfers.length) out.push("transfers: " + st.transfers.join(" "));
@@ -264,7 +320,7 @@ const EkimeihyoData = (() => {
     return leaves;
   }
 
-  return { splitList, parseRoute, serializeRoute, parseIndex, serializeIndex, flattenIndex, serializeIndexRows, newStation, resolveTransfer, collectLeaves };
+  return { splitList, parsePhotoToken, parsePhotos, formatPhoto, photoPhotographer, normalizeStation, normalizeRoute, parseRoute, serializeRoute, parseIndex, serializeIndex, flattenIndex, serializeIndexRows, newStation, resolveTransfer, collectLeaves };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = EkimeihyoData;
