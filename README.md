@@ -135,7 +135,13 @@ app.js          … サイトの表示ロジック（触らない）
 editor.js       … 編集ページのロジック（触らない）
 parser.js       … データの読み書き（触らない）
 README.md       … この説明書
+favicon.png     … ブラウザのタブ等に表示されるアイコン（64×64）
+apple-touch-icon.png … iPhone/iPadでホーム画面に追加したときのアイコン（180×180）
 ```
+
+アイコンは `index.html` と `editor.html` の両方に設定済みです。
+差し替えたい場合は、同じファイル名で画像を上書きしてください
+（favicon は正方形、apple-touch-icon は180×180推奨）。
 
 以下はzipには含まれていません。初回に自分で用意するデータです。
 zipを上書きしても消えません。
@@ -193,6 +199,7 @@ PrivateのままならCloudflare Pagesが使えます。
 ```
 index.html / editor.html / style.css / editor.css
 app.js / editor.js / parser.js
+favicon.png / apple-touch-icon.png
 data/index.txt / data/routes/ / photos/
 ```
 
