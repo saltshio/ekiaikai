@@ -1,0 +1,148 @@
+/* Metro UI風: フラット、直角、タイポグラフィと余白中心。グラデーション・角丸・影は使わない */
+:root{
+  --bg:#000;
+  --fg:#fff;
+  --muted:#9a9a9a;
+  --accent:#1ba1e2;
+  --accent2:#60a917;
+  --accent3:#d80073;
+  --accent4:#fa6800;
+  --line:#333;
+  --panel:#111;
+}
+*{box-sizing:border-box;border-radius:0!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;
+  font-weight:300;line-height:1.7;
+}
+a{color:var(--fg);text-decoration:none}
+a:hover{color:var(--accent)}
+button{font:inherit;background:none;border:none;color:var(--fg);cursor:pointer;padding:0}
+
+/* 上部バー */
+#topbar{
+  display:flex;align-items:baseline;gap:2.2rem;flex-wrap:wrap;
+  padding:1.4rem 2.5rem 0.6rem;
+}
+#sitetitle{font-size:1.5rem;font-weight:200;letter-spacing:.08em;white-space:nowrap}
+#topnav{display:flex;gap:1.8rem;flex-wrap:wrap}
+#topnav button{
+  font-size:1.35rem;font-weight:200;color:var(--muted);letter-spacing:.05em;
+  padding-bottom:.15rem;border-bottom:3px solid transparent;
+}
+#topnav button:hover{color:var(--fg)}
+#topnav button.active{color:var(--fg);border-bottom-color:var(--accent)}
+#searchform{margin-left:auto;display:flex;gap:0}
+#searchinput{
+  background:#fff;color:#000;border:none;padding:.45rem .7rem;font:inherit;font-size:.95rem;width:13rem;
+}
+#searchform button{background:var(--accent);color:#fff;padding:.45rem 1rem;font-size:.95rem}
+#searchform button:hover{background:#1283b8;color:#fff}
+
+/* ドリルダウン */
+#drilldown{background:var(--panel);padding:1.2rem 2.5rem 1.8rem;margin-top:.6rem}
+#drilldown .parent{
+  font-size:2.4rem;font-weight:200;letter-spacing:.04em;display:block;text-align:left;
+  color:var(--fg);margin-bottom:.8rem;
+}
+#drilldown .parent:hover{color:var(--accent)}
+#drilldown .parent .back{color:var(--accent);font-size:1.6rem;margin-right:.6rem}
+#drilldown ul{list-style:none;margin:0;padding:0 0 0 1.6rem}
+#drilldown li{margin:.15rem 0}
+#drilldown .item{
+  font-size:1.45rem;font-weight:200;color:#d8d8d8;text-align:left;letter-spacing:.03em;
+}
+#drilldown .item:hover{color:var(--accent)}
+#drilldown .item .arrow{color:var(--accent);margin-left:.7rem;font-size:1.1rem}
+#drilldown .item.leaf{color:#fff}
+#drilldown .crumbs{color:var(--muted);font-size:.9rem;margin-bottom:.4rem;letter-spacing:.05em}
+
+/* 本文 */
+#app{padding:1rem 2.5rem 4rem;max-width:1400px}
+.pivot-title{
+  font-size:clamp(3rem,9vw,6.5rem);font-weight:200;line-height:1.05;letter-spacing:.02em;
+  margin:.4rem 0 1rem;white-space:nowrap;overflow:hidden;
+}
+.lead{font-size:1.15rem;max-width:46em;color:#e6e6e6}
+.notice{color:var(--accent4);font-size:1.05rem}
+
+/* ホームのタイル */
+.tiles{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+  gap:10px;margin:2.2rem 0;max-width:980px;
+}
+.tile{
+  display:flex;align-items:flex-end;min-height:180px;padding:1rem;
+  font-size:1.9rem;font-weight:200;letter-spacing:.04em;color:#fff;text-align:left;width:100%;
+}
+.tile:hover{color:#fff;outline:3px solid #fff;outline-offset:-3px}
+.tile.wide{grid-column:span 2}
+.tile.c1{background:var(--accent)}
+.tile.c2{background:var(--accent2)}
+.tile.c3{background:var(--accent3)}
+.tile.c4{background:var(--accent4)}
+.tile.c5{background:#6a00ff}
+.tile small{display:block;font-size:.85rem;font-weight:300;opacity:.9}
+
+/* 駅名目次 */
+.toc{margin:2rem 0 3rem}
+.toc h2{font-size:1rem;font-weight:400;color:var(--muted);letter-spacing:.2em;margin:0 0 .8rem}
+.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.6rem}
+.toc a{font-size:1.25rem;font-weight:300}
+.toc a:hover{color:var(--accent)}
+
+/* 駅項目 3カラム */
+.station{
+  display:grid;grid-template-columns:minmax(260px,420px) 1fr 220px;gap:2.2rem;
+  padding:2.2rem 0;border-top:1px solid var(--line);align-items:start;
+}
+.station h3{font-size:2.6rem;font-weight:200;margin:0 0 .6rem;line-height:1.15}
+.station .comment{white-space:pre-wrap;margin:0;color:#e6e6e6}
+.station .meta{font-size:1rem}
+.station .meta dt{color:var(--muted);font-size:.8rem;letter-spacing:.2em;margin-top:1rem}
+.station .meta dt:first-child{margin-top:0}
+.station .meta dd{margin:.15rem 0 0;font-size:1.1rem}
+.station .meta a{color:var(--accent)}
+.station .meta a:hover{text-decoration:underline}
+
+/* カルーセル */
+.carousel{position:relative;background:#1a1a1a;aspect-ratio:4/3;overflow:hidden}
+.carousel img{width:100%;height:100%;object-fit:cover;display:block}
+.carousel .placeholder{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:1rem;letter-spacing:.05em;text-align:center;padding:1rem;
+}
+.carousel .navbtn{
+  position:absolute;top:50%;transform:translateY(-50%);
+  background:rgba(0,0,0,.55);color:#fff;font-size:1.6rem;line-height:1;
+  width:2.6rem;height:3.4rem;
+}
+.carousel .navbtn:hover{background:var(--accent)}
+.carousel .prev{left:0}.carousel .next{right:0}
+.carousel .counter{
+  position:absolute;right:.6rem;bottom:.4rem;color:#fff;font-size:.85rem;
+  background:rgba(0,0,0,.55);padding:.05rem .5rem;
+}
+.photographer{color:var(--muted);font-size:.9rem;margin:.5rem 0 0}
+
+/* 検索結果 */
+.results{list-style:none;margin:1.5rem 0;padding:0}
+.results li{margin:.7rem 0;font-size:1.3rem;font-weight:300}
+.results .where{color:var(--muted);font-size:.95rem;margin-left:1rem}
+
+#sitefooter{padding:2rem 2.5rem 3rem;color:var(--muted);font-size:.9rem;letter-spacing:.04em}
+
+@media (max-width:900px){
+  #topbar{padding:1rem 1.2rem .4rem;gap:1.1rem}
+  #searchform{margin-left:0;width:100%}
+  #searchinput{flex:1;width:auto}
+  #drilldown{padding:1rem 1.2rem 1.4rem}
+  #app{padding:.6rem 1.2rem 3rem}
+  .station{grid-template-columns:1fr;gap:1rem}
+  .station h3{font-size:2.1rem}
+  .tile{min-height:130px;font-size:1.5rem}
+  .tile.wide{grid-column:span 1}
+  #sitefooter{padding:1.5rem 1.2rem 2.5rem}
+}
