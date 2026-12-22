@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>編集 | 駅名標を愛する会</title>
+<link rel="stylesheet" href="style.css?v=20261223">
+<link rel="stylesheet" href="editor.css?v=20261223">
+</head>
+<body>
+<header id="topbar">
+  <a id="sitetitle" href="index.html">駅名標を愛する会</a>
+  <nav id="topnav">
+    <button id="tab-route" class="active">路線を編集</button>
+    <button id="tab-index">目次を編集</button>
+  </nav>
+</header>
+
+<main id="editor">
+
+  <!-- ===== 路線編集 ===== -->
+  <section id="pane-route">
+    <h1 class="pivot-title">路線を編集</h1>
+    <p class="lead">フォームに書くだけで路線ファイルが作れます。保存したファイルを
+      <code>data/routes/</code> に置いて push すればサイトに反映されます。</p>
+
+    <div class="toolbar">
+      <button class="btn accent" id="route-open">ファイルを開く</button>
+      <button class="btn" id="route-new">新規作成</button>
+      <span class="sep"></span>
+      <label class="loadlabel">サイト上の路線を読み込む
+        <select id="route-list"><option value="">（選択）</option></select>
+      </label>
+      <span class="sep"></span>
+      <button class="btn accent" id="route-save">保存</button>
+      <button class="btn" id="route-download">別名でダウンロード</button>
+      <span id="route-status" class="status"></span>
+    </div>
+
+    <div class="editgrid">
+      <div class="formcol">
+        <label class="field">ファイル名（拡張子なし・英数字）
+          <input id="f-file" type="text" placeholder="例: tokaido" autocomplete="off">
+          <small>保存先は data/routes/この名前.txt になります</small>
+        </label>
+        <label class="field">路線名
+          <input id="f-title" type="text" placeholder="例: 東海道本線">
+        </label>
+        <label class="field">説明
+          <textarea id="f-description" rows="3" placeholder="路線の説明文"></textarea>
+        </label>
+
+        <h2 class="subhead">駅 <span id="station-count"></span></h2>
+        <div id="stations"></div>
+        <button class="btn accent wide" id="station-add">＋ 駅を追加</button>
+      </div>
+
+      <div class="previewcol">
+        <div class="previewhead">
+          <h2 class="subhead">プレビュー</h2>
+          <button class="btn small" id="toggle-raw">テキスト表示</button>
+        </div>
+        <div id="preview"></div>
+        <pre id="rawtext" hidden></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 目次編集 ===== -->
+  <section id="pane-index" hidden>
+    <h1 class="pivot-title">目次を編集</h1>
+    <p class="lead">ナビゲーションの階層です。行の字下げで親子関係を表します。
+      路線ファイルがある行にはファイル名を書いてください。保存したファイルを
+      <code>data/index.txt</code> に置いて push すれば反映されます。</p>
+
+    <div class="toolbar">
+      <button class="btn accent" id="index-open">ファイルを開く</button>
+      <button class="btn" id="index-load">サイトの目次を読み込む</button>
+      <span class="sep"></span>
+      <button class="btn accent" id="index-save">保存</button>
+      <button class="btn" id="index-download">ダウンロード</button>
+      <span id="index-status" class="status"></span>
+    </div>
+
+    <div class="editgrid">
+      <div class="formcol">
+        <div id="index-rows"></div>
+        <button class="btn accent wide" id="index-add">＋ 行を追加</button>
+      </div>
+      <div class="previewcol">
+        <div class="previewhead">
+          <h2 class="subhead">プレビュー</h2>
+          <button class="btn small" id="index-toggle-raw">テキスト表示</button>
+        </div>
+        <div id="index-preview"></div>
+        <pre id="index-rawtext" hidden></pre>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer id="sitefooter">
+  <p>駅名標を愛する会 -ekiaikai- | 編集ページ（このページ自体は公開されても問題ありませんが、保存は手元のファイルにだけ行われます）</p>
+</footer>
+
+<input type="file" id="file-picker" accept=".txt,text/plain" hidden>
+<input type="file" id="photo-picker" accept="image/*" multiple hidden>
+<script src="parser.js?v=20261223"></script>
+<script src="editor.js?v=20261223"></script>
+</body>
+</html>

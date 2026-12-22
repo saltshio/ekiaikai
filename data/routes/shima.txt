@@ -1,0 +1,7 @@
+title: 近鉄志摩線
+
+station: 賢島駅
+photos: shima-kashikojima.jpg
+number: M93
+comment:
+終点。

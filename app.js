@@ -16,74 +16,16 @@ function esc(s){
   return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-/* ---------- 目次パース ---------- */
-function parseIndex(text){
-  const roots = [];
-  const stack = [{indent:-1, children:roots}];
-  for(const raw of text.split(/\r?\n/)){
-    if(!raw.trim() || raw.trim().startsWith("!")) continue;
-    const indent = raw.match(/^ */)[0].length;
-    let body = raw.trim();
-    let file = null;
-    const m = body.match(/^(.*?)\s*\|\s*([A-Za-z0-9._-]+)\s*$/);
-    if(m){ body = m[1].trim(); file = m[2]; }
-    const node = {name:body, file, children:[]};
-    while(stack.length && stack[stack.length-1].indent >= indent) stack.pop();
-    stack[stack.length-1].children.push(node);
-    stack.push({indent, children:node.children, node});
-  }
-  return roots;
-}
-function collectLeaves(nodes, path){
-  for(const n of nodes){
-    const p = path.concat(n.name);
-    if(n.file) leaves.push({name:n.name, file:n.file, path:p});
-    collectLeaves(n.children, p);
-  }
-}
-function findLeafByName(name){
-  return leaves.find(l => l.name === name) || null;
-}
+/* 目次・路線ファイルの読み方は parser.js（EkimeihyoData）にまとめている */
+const parseIndex = EkimeihyoData.parseIndex;
+const parseRoute = EkimeihyoData.parseRoute;
+/* 乗り換えはデータベース名（ファイル名）でも路線名でも指定できる。
+   解決は parser.js の resolveTransfer にまとめている。 */
 
-/* ---------- 路線ファイルパース ---------- */
-function parseRoute(text){
-  const route = {title:"", description:"", stations:[]};
-  let cur = null;
-  const descLines = [];
-  for(const raw of text.split(/\r?\n/)){
-    const line = raw.replace(/\s+$/,"");
-    if(line.startsWith("## ")){
-      cur = {name:line.slice(3).trim(), photos:[], photographer:"", number:"", transfers:[], commentLines:[]};
-      route.stations.push(cur);
-    }else if(line.startsWith("# ")){
-      route.title = line.slice(2).trim();
-    }else if(cur && line.startsWith("- ")){
-      const m = line.slice(2).match(/^([^:：]+)[:：]\s*(.*)$/);
-      if(m){
-        const key = m[1].trim(), val = m[2].trim();
-        if(key === "写真") cur.photos = val.split(",").map(s=>s.trim()).filter(Boolean);
-        else if(key === "撮影者") cur.photographer = val;
-        else if(key === "駅番号") cur.number = val;
-        else if(key === "乗り換え") cur.transfers = val.split(",").map(s=>s.trim()).filter(Boolean);
-        else cur.commentLines.push(line);
-      }else cur.commentLines.push(line);
-    }else if(cur){
-      cur.commentLines.push(line);
-    }else if(line.trim()){
-      descLines.push(line.trim());
-    }
-  }
-  route.description = descLines.join("\n");
-  for(const st of route.stations){
-    st.comment = st.commentLines.join("\n").trim();
-    delete st.commentLines;
-  }
-  return route;
-}
 async function loadRoute(file){
   if(file in routeCache) return routeCache[file];
   try{
-    const res = await fetch("data/routes/" + encodeURIComponent(file) + ".txt");
+    const res = await fetch("data/routes/" + encodeURIComponent(file) + ".txt", {cache: "no-cache"});
     if(!res.ok) throw new Error(res.status);
     routeCache[file] = parseRoute(await res.text());
   }catch(e){
@@ -167,8 +109,9 @@ function renderHome(){
     <p class="notice">多くの画像を使用します。Wi-Fi環境での閲覧を強く推奨します。</p>
     <p class="lead">世界中すべての駅名標掲載を目標に、2025年から始まった写真掲載サイトです。
     駅名標のほか、バス停や駅の料金表なども収集しています。写真の提供も受け付けています（4:3比率を強く推奨）。</p>
+    <p class="lead">現在 ${leaves.length} 路線を掲載中です。</p>
     <div class="tiles">${tiles}</div>
-    <p class="lead">上のメニュー、またはタイルから各セクションへどうぞ。駅名・路線名の検索も使えます。</p>`;
+    <p class="lead">上のメニュー、またはタイルから各セクションへどうぞ。</p>`;
   app.querySelectorAll("[data-section]").forEach(b => {
     b.addEventListener("click", () => {
       const node = tree.find(n => n.name === b.dataset.section);
@@ -216,16 +159,16 @@ function stationHtml(st, i){
        <button class="navbtn next" aria-label="次の写真">›</button>
        <span class="counter">1 / ${photos.length}</span>` : "";
   const transfers = st.transfers.map(t => {
-    const leaf = findLeafByName(t);
-    return leaf
-      ? `<a href="#/route/${encodeURIComponent(leaf.file)}">${esc(t)}</a>`
-      : esc(t);
+    const r = EkimeihyoData.resolveTransfer(t, leaves);
+    return r.file
+      ? `<a href="#/route/${encodeURIComponent(r.file)}">${esc(r.display)}</a>`
+      : `<span class="transfer-unregistered" title="目次に未登録の路線です">${esc(r.display)}</span>`;
   }).join("、");
   return `
   <section class="station" id="station-${i}">
     <div>
       <div class="carousel" data-count="${photos.length}">${slides}${nav}</div>
-      ${st.photographer ? `<p class="photographer">撮影: ${esc(st.photographer)}</p>` : ""}
+      ${st.photographer && st.photographer.trim() ? `<p class="photographer">撮影: ${esc(st.photographer.trim())}</p>` : ""}
     </div>
     <div>
       <h3>${esc(st.name)}</h3>
@@ -252,35 +195,6 @@ function initCarousel(el){
   show(0);
 }
 
-/* ---------- 検索 ---------- */
-async function renderSearch(q){
-  document.title = "検索: " + q + " | 駅名標を愛する会";
-  app.innerHTML = `<h1 class="pivot-title">検索</h1><p class="lead">「${esc(q)}」を検索中…</p>`;
-  const results = [];
-  for(const leaf of leaves){
-    if(leaf.name.includes(q)){
-      results.push({label:leaf.name, where:leaf.path.slice(0,-1).join(" › "), file:leaf.file, anchor:null});
-    }
-  }
-  await Promise.all(leaves.map(l => loadRoute(l.file)));
-  for(const leaf of leaves){
-    const route = routeCache[leaf.file];
-    if(!route) continue;
-    route.stations.forEach((st,i) => {
-      if(st.name.includes(q)){
-        results.push({label:st.name + "駅", where:leaf.name, file:leaf.file, anchor:i});
-      }
-    });
-  }
-  const items = results.map(r =>
-    `<li><a href="#/route/${encodeURIComponent(r.file)}${r.anchor !== null ? "?station=" + r.anchor : ""}">${esc(r.label)}</a>` +
-    `<span class="where">${esc(r.where)}</span></li>`).join("");
-  app.innerHTML = `
-    <h1 class="pivot-title">検索</h1>
-    <p class="lead">「${esc(q)}」の検索結果: ${results.length}件</p>
-    <ul class="results">${items || "<li>見つかりませんでした。</li>"}</ul>`;
-}
-
 /* ---------- ルーティング ---------- */
 async function route(){
   const hash = location.hash || "#/";
@@ -296,31 +210,24 @@ async function route(){
       const el = document.getElementById("station-" + m[1]);
       if(el) el.scrollIntoView();
     }else window.scrollTo({top:0});
-  }else if(hash.startsWith("#/search/")){
-    await renderSearch(decodeURIComponent(hash.slice("#/search/".length)));
-    window.scrollTo({top:0});
   }else{
     renderHome();
   }
 }
-document.getElementById("searchform").addEventListener("submit", e => {
-  e.preventDefault();
-  const q = document.getElementById("searchinput").value.trim();
-  if(q) location.hash = "#/search/" + encodeURIComponent(q);
-});
 window.addEventListener("hashchange", route);
 
 /* ---------- 起動 ---------- */
 (async function init(){
   try{
-    const res = await fetch("data/index.txt");
+    const res = await fetch("data/index.txt", {cache: "no-cache"});
+    if(!res.ok) throw new Error(res.status);
     tree = parseIndex(await res.text());
   }catch(e){
     app.innerHTML = `<h1 class="pivot-title">駅名標を愛する会</h1>
       <p class="lead">data/index.txt を読み込めませんでした。ローカルで開く場合は簡易サーバー経由で表示してください（README参照）。</p>`;
     return;
   }
-  collectLeaves(tree, []);
+  leaves = EkimeihyoData.collectLeaves(tree);
   renderTopnav();
   route();
 })();

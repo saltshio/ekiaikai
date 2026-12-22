@@ -1,0 +1,82 @@
+/* 編集ページ用。Metro UI風のまま、フォームだけ読みやすくする */
+#editor{padding:1rem 2.5rem 4rem;max-width:1400px}
+#editor code{background:#222;padding:.05rem .4rem;font-family:Consolas,monospace}
+.toolbar{
+  display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;
+  padding:1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  margin-bottom:1.6rem;
+}
+.toolbar .sep{width:1.2rem}
+.btn{
+  background:#2a2a2a;color:#fff;padding:.55rem 1.2rem;font-size:1rem;font-weight:300;
+  border:2px solid transparent;
+}
+.btn:hover{border-color:#fff;color:#fff}
+.btn.accent{background:var(--accent)}
+.btn.accent:hover{background:#1283b8}
+.btn.small{padding:.3rem .9rem;font-size:.9rem}
+.btn.wide{width:100%;padding:.8rem;font-size:1.1rem;margin-top:1rem}
+.status{color:var(--accent2);font-size:.95rem}
+.loadlabel{color:var(--muted);font-size:.95rem;display:flex;gap:.5rem;align-items:center}
+.loadlabel select{background:#fff;color:#000;border:none;padding:.5rem;font:inherit;font-size:.95rem;max-width:16rem}
+
+.editgrid{display:grid;grid-template-columns:minmax(340px,560px) 1fr;gap:3rem;align-items:start}
+.subhead{font-size:1rem;font-weight:400;color:var(--muted);letter-spacing:.2em;margin:1.8rem 0 .8rem}
+.field{display:block;margin-bottom:1.1rem;font-size:.95rem;color:var(--muted);letter-spacing:.05em}
+.field small{display:block;margin-top:.25rem;color:#777;letter-spacing:0}
+.field input,.field textarea{
+  display:block;width:100%;margin-top:.35rem;background:#fff;color:#000;border:none;
+  padding:.55rem .7rem;font:inherit;font-size:1rem;font-weight:300;
+}
+.field textarea{resize:vertical;line-height:1.6}
+.field input:focus,.field textarea:focus{outline:3px solid var(--accent)}
+
+/* 駅カード */
+.station-card{background:var(--panel);padding:1.1rem 1.2rem .4rem;margin-bottom:1rem;border-left:6px solid var(--accent)}
+.station-card .cardhead{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
+.station-card .cardhead .num{font-size:1.3rem;font-weight:200;color:var(--muted);margin-right:auto}
+.iconbtn{background:#2a2a2a;color:#fff;width:2.2rem;height:2.2rem;font-size:1rem;line-height:1}
+.iconbtn:hover{background:var(--accent)}
+.iconbtn.danger:hover{background:#e81123}
+.photorow{display:flex;gap:.5rem;align-items:flex-start}
+.photorow .field{flex:1}
+.transferrow{display:flex;gap:.5rem;align-items:flex-start;flex-wrap:wrap}
+.transferrow .field{flex:1;min-width:14rem}
+.transferrow .transfer-select{
+  margin-top:1.55rem;background:#fff;color:#000;border:none;
+  padding:.55rem .5rem;font:inherit;font-size:.95rem;font-weight:300;max-width:16rem;
+}
+.transferrow .transfer-select:focus{outline:3px solid var(--accent)}
+.transferrow .btn{margin-top:1.55rem}
+
+/* 目次行 */
+.index-row{display:flex;gap:.4rem;align-items:center;margin-bottom:.35rem}
+.index-row input{background:#fff;color:#000;border:none;padding:.45rem .6rem;font:inherit;font-size:.98rem;font-weight:300}
+.index-row input:focus{outline:3px solid var(--accent)}
+.index-row .rname{flex:1;min-width:6rem}
+.index-row .rfile{width:9rem;font-family:Consolas,monospace;font-size:.9rem}
+.index-row .depth{color:var(--muted);width:1.4rem;text-align:center;font-size:.85rem}
+
+/* プレビュー */
+.previewcol{position:sticky;top:1rem;min-width:0}
+.previewhead{display:flex;align-items:center;justify-content:space-between}
+#preview,#index-preview{background:#0a0a0a;border:1px solid var(--line);padding:1.2rem 1.4rem}
+#preview .pivot-title{font-size:2.6rem;white-space:normal}
+#preview .station{grid-template-columns:minmax(160px,280px) 1fr 150px;gap:1.4rem;padding:1.4rem 0}
+#preview .station h3{font-size:1.8rem}
+#index-preview ul{list-style:none;margin:0;padding-left:1.4rem}
+#index-preview > ul{padding-left:0}
+#index-preview li{margin:.2rem 0;font-size:1.1rem;font-weight:300}
+#index-preview .file{color:var(--accent);font-size:.85rem;margin-left:.6rem;font-family:Consolas,monospace}
+#rawtext,#index-rawtext{
+  background:#0a0a0a;border:1px solid var(--line);padding:1.2rem 1.4rem;
+  font-family:Consolas,"Yu Gothic UI",monospace;font-size:.92rem;line-height:1.7;
+  white-space:pre-wrap;word-break:break-all;margin:0;
+}
+
+@media (max-width:900px){
+  #editor{padding:.6rem 1.2rem 3rem}
+  .editgrid{grid-template-columns:1fr;gap:1rem}
+  .previewcol{position:static}
+  #preview .station{grid-template-columns:1fr}
+}

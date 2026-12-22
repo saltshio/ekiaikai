@@ -1,0 +1,248 @@
+"use strict";
+/* ============================================================
+   データの読み書き（サイト本体 app.js と編集ページ editor.js で共用）
+
+   路線ファイルの書き方（メモ帳でそのまま読める形）:
+
+     title: 東海道本線
+     description: 東京から神戸までを結ぶ、日本の大動脈。
+
+     station: 東京
+     photos: tokyo1.jpg tokyo2.jpg
+     photographer: ○○
+     number: JT01 JO19
+     transfers: yamanote keihin-tohoku
+       （乗り換えは路線ファイル名＝データベース名で書くのが推奨。
+         表示名は目次から自動で引かれてリンクになる。
+         路線名で書いてもよい: transfers: 山手線 京浜東北線
+         表示名を明示したいとき: transfers: yamanote=山手線）
+     comment:
+     自由に書けます。改行もそのまま表示されます。
+
+     station: 有楽町
+     ...
+
+   書き間違いに寛容に作ってあります:
+   - コロンは半角「:」でも全角「：」でもよい。無くてもよい（「station 東京」）
+   - キーは英語でも日本語（駅名・写真など）でも読める。書き出しは英語キー
+   - ラベルの順序は自由。書かない項目があってもよい（撮影者は任意。空ならクレジット非表示）
+   - 写真・駅番号・乗り換えは、空白・読点・カンマのどれで区切ってもよい
+   - 「コメント：」の行が無くても、ラベル以外の行はコメントとして扱う
+   - 旧形式（# 路線名 / ## 駅名 / - 写真: …）も読める
+   ============================================================ */
+
+const EkimeihyoData = (() => {
+
+  /* 空白・読点・カンマ区切りのリストを配列にする */
+  function splitList(value) {
+    return String(value || "")
+      .split(/[\s、,，・/]+/)
+      .map(s => s.trim())
+      .filter(Boolean);
+  }
+
+  /* ラベル行かどうか判定する。戻り値 {label, value} か null */
+  const KEY_ALIASES = {
+    title: "路線名", route: "路線名", "路線名": "路線名",
+    description: "説明", desc: "説明", "説明": "説明",
+    station: "駅名", name: "駅名", "駅名": "駅名",
+    photos: "写真", photo: "写真", images: "写真", "写真": "写真",
+    photographer: "撮影者", credit: "撮影者", "撮影者": "撮影者",
+    number: "駅番号", numbers: "駅番号", "駅番号": "駅番号",
+    transfers: "乗り換え", transfer: "乗り換え", "乗り換え": "乗り換え", "乗換": "乗り換え",
+    comment: "コメント", "コメント": "コメント"
+  };
+  function matchLabel(line) {
+    const m = line.match(/^\s*[-・]?\s*(title|route|description|desc|station|name|photos?|images|photographer|credit|numbers?|transfers?|comment|路線名|説明|駅名|写真|撮影者|駅番号|乗り換え|乗換|コメント)\s*[:：]\s*(.*)$/i)
+           || line.match(/^\s*[-・]?\s*(station|駅名)\s+(.+)$/i);
+    if (!m) return null;
+    return { label: KEY_ALIASES[m[1].toLowerCase()] || KEY_ALIASES[m[1]], value: m[2].trim() };
+  }
+
+  function newStation(name) {
+    return { name: name || "", photos: [], photographer: "", number: "", transfers: [], comment: "" };
+  }
+
+  /* ---------- 路線ファイルを読む ---------- */
+  function parseRoute(text) {
+    const route = { title: "", description: "", stations: [] };
+    const descLines = [];
+    let cur = null;        // 編集中の駅
+    let inComment = false; // コメント本文の中か
+
+    for (const raw of String(text || "").replace(/\r\n?/g, "\n").split("\n")) {
+      const line = raw.replace(/\s+$/, "");
+
+      /* 旧形式の見出しも受ける */
+      if (line.startsWith("## ")) {
+        cur = newStation(line.slice(3).trim());
+        route.stations.push(cur);
+        inComment = false;
+        continue;
+      }
+      if (line.startsWith("# ")) {
+        route.title = line.slice(2).trim();
+        continue;
+      }
+
+      const hit = matchLabel(line);
+      if (hit) {
+        const { label, value } = hit;
+        if (label === "駅名") {
+          cur = newStation(value);
+          route.stations.push(cur);
+          inComment = false;
+          continue;
+        }
+        if (label === "路線名") { route.title = value; inComment = false; continue; }
+        if (label === "説明") {
+          if (value) descLines.push(value);
+          inComment = false;
+          continue;
+        }
+        if (!cur) continue; // 駅の前の項目は無視
+        if (label === "写真") { cur.photos = splitList(value); inComment = false; continue; }
+        if (label === "撮影者") { cur.photographer = value; inComment = false; continue; }
+        if (label === "駅番号") { cur.number = splitList(value).join(" "); inComment = false; continue; }
+        if (label === "乗り換え") { cur.transfers = splitList(value); inComment = false; continue; }
+        if (label === "コメント") {
+          inComment = true;
+          if (value) cur.commentLines = (cur.commentLines || []).concat(value);
+          continue;
+        }
+      }
+
+      /* ラベル以外の行 */
+      if (cur) {
+        (cur.commentLines = cur.commentLines || []).push(line);
+      } else if (line.trim() && line.trim() !== "---") {
+        descLines.push(line.trim());
+      }
+    }
+
+    route.description = descLines.join("\n").trim();
+    for (const st of route.stations) {
+      st.comment = (st.commentLines || []).join("\n").trim();
+      delete st.commentLines;
+    }
+    return route;
+  }
+
+  /* ---------- 路線ファイルを書き出す（新形式） ---------- */
+  function serializeRoute(route) {
+    const out = [];
+    out.push("title: " + (route.title || ""));
+    if (route.description) out.push("description: " + route.description.replace(/\n/g, "\n  "));
+    for (const st of route.stations) {
+      out.push("");
+      out.push("station: " + (st.name || ""));
+      if (st.photos && st.photos.length) out.push("photos: " + st.photos.join(" "));
+      if (st.photographer && st.photographer.trim()) out.push("photographer: " + st.photographer.trim());
+      if (st.number) out.push("number: " + st.number);
+      if (st.transfers && st.transfers.length) out.push("transfers: " + st.transfers.join(" "));
+      if (st.comment) {
+        out.push("comment:");
+        out.push(st.comment.trim());
+      }
+    }
+    return out.join("\n") + "\n";
+  }
+
+  /* ---------- 目次ファイルを読む ----------
+     書き方: 字下げ（スペース2つ、またはタブ）で階層を表す。
+     路線ファイルがある項目は名前の後ろに | ファイル名 と書く。
+     例:
+       JR線
+         JR東日本
+           東海道本線 | tokaido
+     「東海道本線（tokaido）」の書き方も読める。 */
+  function parseIndex(text) {
+    const roots = [];
+    const stack = [{ indent: -1, children: roots }];
+    for (const raw of String(text || "").replace(/\r\n?/g, "\n").split("\n")) {
+      if (!raw.trim() || raw.trim().startsWith("!") || raw.trim().startsWith("#")) continue;
+      const indent = raw.match(/^[\s　]*/)[0].replace(/\t/g, "  ").length;
+      let body = raw.trim().replace(/^[-・]\s*/, "");
+      let file = null;
+      let m = body.match(/^(.*?)\s*[（(]\s*([A-Za-z0-9._-]+)\s*[）)]\s*$/);
+      if (!m) m = body.match(/^(.*?)\s*\|\s*([A-Za-z0-9._-]+)\s*$/);
+      if (m) { body = m[1].trim(); file = m[2]; }
+      const node = { name: body, file, children: [] };
+      while (stack.length && stack[stack.length - 1].indent >= indent) stack.pop();
+      stack[stack.length - 1].children.push(node);
+      stack.push({ indent, children: node.children, node });
+    }
+    return roots;
+  }
+
+  /* 目次ツリーをテキストに書き出す */
+  function serializeIndex(roots) {
+    const lines = [];
+    (function walk(nodes, depth) {
+      for (const n of nodes) {
+        lines.push("  ".repeat(depth) + n.name + (n.file ? " | " + n.file : ""));
+        walk(n.children, depth + 1);
+      }
+    })(roots, 0);
+    return lines.join("\n") + "\n";
+  }
+
+  /* 目次ツリーを平らな行リストにする（編集ページ用） */
+  function flattenIndex(roots) {
+    const rows = [];
+    (function walk(nodes, depth) {
+      for (const n of nodes) {
+        rows.push({ depth, name: n.name, file: n.file || "" });
+        walk(n.children, depth + 1);
+      }
+    })(roots, 0);
+    return rows;
+  }
+
+  /* 平らな行リストから目次テキストを作る */
+  function serializeIndexRows(rows) {
+    return rows
+      .filter(r => r.name.trim())
+      .map(r => "  ".repeat(Math.max(0, r.depth)) + r.name.trim() +
+                (r.file && r.file.trim() ? " | " + r.file.trim() : ""))
+      .join("\n") + "\n";
+  }
+
+  /* ---------- 乗り換えの解決 ----------
+     token は次のどれでもよい:
+       yamanote          … データベース名（路線ファイル名・拡張子なし）。推奨
+       yamanote=山手線   … データベース名＋表示名の明示
+       山手線            … 路線名（従来方式。目次に同名路線が複数あると先に見つかった方）
+     leaves は目次の末端リスト [{name, file, path}]。
+     戻り値 {display, file, registered}。目次に無ければ file は null で
+     表示名は書かれたまま（=指定があればその表示名）。 */
+  function resolveTransfer(token, leaves) {
+    const raw = String(token || "").trim();
+    const eq = raw.indexOf("=");
+    const key = (eq >= 0 ? raw.slice(0, eq) : raw).trim();
+    const label = eq >= 0 ? raw.slice(eq + 1).trim() : "";
+    const list = leaves || [];
+    const byFile = list.find(l => l.file === key);
+    if (byFile) return { display: label || byFile.name, file: byFile.file, registered: true };
+    const byName = list.find(l => l.name === key);
+    if (byName) return { display: label || byName.name, file: byName.file, registered: true };
+    return { display: label || key, file: null, registered: false };
+  }
+
+  /* 目次ツリーの末端（ファイル名を持つ項目）を平らなリストにする */
+  function collectLeaves(roots) {
+    const leaves = [];
+    (function walk(nodes, path) {
+      for (const n of nodes) {
+        const p = path.concat(n.name);
+        if (n.file) leaves.push({ name: n.name, file: n.file, path: p });
+        walk(n.children, p);
+      }
+    })(roots || [], []);
+    return leaves;
+  }
+
+  return { splitList, parseRoute, serializeRoute, parseIndex, serializeIndex, flattenIndex, serializeIndexRows, newStation, resolveTransfer, collectLeaves };
+})();
+
+if (typeof module !== "undefined" && module.exports) module.exports = EkimeihyoData;
