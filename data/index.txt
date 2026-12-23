@@ -115,17 +115,204 @@ JR
     指宿枕崎線 | ibusuki
 私鉄
   大手私鉄
+    東武
+      スカイツリーライン系統
+        東武スカイツリーライン | isesaki
+        東武大師線 | nishiarai
+        東武亀戸線 | kameido
+      伊勢崎線系統
+        東武伊勢崎線 | isesaki
+        東武桐生線 | kiryu
+        東武小泉線 | koizumi
+      日光線系統
+        東武日光線 | tobunikko
+        東武宇都宮線 | utsunomiya
+      東上線系統
+        東武東上線 | tojo
+        東武越生線 | ogose
+      野田線系統
+        東武野田線 | noda
+    西武
+      池袋線系統
+        西武池袋線 | seibuikebukuro
+        西武有楽町線 | seibuyurakucho
+      新宿線系統
+        西武新宿線 | seibushinjuku
+    京成
+      京成本線 | keisei
+      京成金町線 | kanamachi
+      京成千葉線 | chiba
+      京成松戸線 | shinkeisei
+    京王
+      京王線 | keio
+      京王新線 | keionew
+      京王動物園線 | keiozoo
+    小田急
+      小田急小田原線 | odawara
+      小田急江ノ島線 | katase
+      箱根登山電車 | hakone
+    東急
+      東急東横線 | toyoko
+      東急目黒線 | meguro
+      東急新横浜線 | tokyushinyokohama
+      東急大井町線 | oimachi
+      みなとみらい線 | minatomirai
+    京急
+      京急本線 | keikyu
+      京急久里浜線 | kurihama
+    相鉄
+      相鉄本線 | sotetsu
+      相鉄新横浜線 | sotetsushinyokohama
+      相鉄・JR直通線 | hazawa
+    名鉄
+      名鉄名古屋本線 | meitetsunagoya
+      名鉄西尾線 | nishio
+      名鉄蒲郡線 | gamagori
+      名鉄三河線 (海線) | mikawa-umi
+      名鉄犬山線 | inuyama
     近鉄
-      近鉄志摩線 | shima
+      奈良線系統
+        近鉄奈良線 | kintetsunara
+        近鉄難波線 | kintetsunanba
+      京都線系統
+        近鉄京都線 | kintetsukyoto
+      名古屋線系統
+        近鉄名古屋線 | kintetsunagoya
+      山田線系統
+        近鉄志摩線 | shima
+      南大阪線
+        近鉄吉野線 | yoshino
+    南海
+      南海線
+        南海本線 | nankai
+        南海高師浜線 | takashinohama
+      高野線
+        南海高野線 | koya
+        南海汐見橋線 | shiomibashi
+    京阪
+      京阪線
+        京阪本線 | keihan
+        京阪鴨東線 | outou
+        京阪中之島線 | nakanoshima
+    阪急
+      宝塚線
+        阪急宝塚線 | takarazuka
+      京都線
+        阪急京都線 | hankyukyoto
+      神戸線
+        阪急神戸線 | hankyukobe
+    阪神
+      阪神本線 | hanshin
+      阪神なんば線 | hanshinnanba
+  準大手私鉄
+    北大阪急行電鉄
+      南北線 (大阪) | kitakyu
+  その他
+    東北地方
+      青い森鉄道線 | aoimori
+      弘南鉄道
+        弘南線
+    関東地方
+      江ノ島電鉄線 | enoden
+      大洗鹿島線 | oaraikashima
+      上信線 | joshin
+      湘南モノレール | shonan
+      上毛線 | jomo
+      小湊鐵道線 | kominato
+      千葉都市モノレール
+        一号線 (千葉) | line1_chiba
+        二号線 (千葉) | line2_chiba
+      銚子電鉄線 | choshi
+      東葉高速線 | toyo
+      芳賀・宇都宮LRT | lightline
+      ひたちなか海浜鉄道 | hitachinaka
+      北総線 | hokuso
+      つくばエクスプレス | tx
+      流鉄流山線 | ryutetsu
+      ゆりかもめ | yurikamome
+      りんかい線 | rinkai
+      わたらせ渓谷線 | watarase
+    信越地方
+      上高地線
+      しなの鉄道
+        北しなの線 | kitashinano
+        しなの鉄道線 | shinano
+      えちごトキめき鉄道
+        妙高はねうまライン | haneuma
+        日本海ひすいライン | nihonkaihisui
+    東海地方
+      愛知環状鉄道線 | aikan
+      あおなみ線 | aonami
+      伊豆急行線 | izukyu
+      伊豆箱根鉄道
+        大雄山線 | daiyuzan
+        駿豆線 | sunzu
+      岳南電車 | gakunan
+      静岡清水線 | shizutetsu
+      豊鉄
+        豊鉄渥美線 | atsumi
+        豊鉄市内線 | toyohashi
+    北陸地方
+      IRいしかわ鉄道線 | ishikawa
+      あいの風とやま鉄道 | toyama
+      ハピラインふくい | fukui
+    関西地方
+      大阪モノレール
+        大阪モノレール線 | osakamonorail
+      京都丹後鉄道
+        宮福線 | miyafuku
+      阪堺電車
+        阪堺線 | hankai
+        上町線 | uemachi
+      叡山電車
+        叡山本線 | eizan
+        鞍馬線 | kurama
+    中国地方
+      井原線 | ihara
+      岡山電気軌道
+        清輝橋線 | seikibashi
+      水島本線 | mizushima
+    四国地方
+      ことでん
+        志度線 | shido
+        琴平線 | kotohira
+        築港線 (高松) | chikkotakamatsu
+        長尾線 | nagao
+      伊予鉄道
+        高浜線 | takahama
 地下鉄
-  日本
-    東京メトロ
-    都営地下鉄
-    Osaka Metro
-    名古屋市営地下鉄
-    仙台市地下鉄
-    横浜市営地下鉄
-    京都市営地下鉄
+  東京メトロ
+    日比谷線 | hibiya
+    銀座線 | ginza
+    丸ノ内線 | marunouchi
+    方南町支線 | honancho
+    東西線 (東京) | tozaitokyo
+    南北線 (東京) | nanbokutokyo
+    有楽町線 | yurakucho
+    千代田線 | chiyoda
+    半蔵門線 | hanzomon
+    副都心線 | fukutoshin
+  都営地下鉄
+    都営浅草線 | asakusa
+    都営三田線 | mita
+    都営新宿線 | toeishinjuku
+    都営大江戸線 | oedo
+    都電荒川線 | arakawa
+    日暮里舎人ライナー | nippori
+  Osaka Metro
+    御堂筋線 | midousuji
+    谷町線 | tanimachi
+  名古屋市営地下鉄
+    東山線 (名古屋) | higashiyama
+    桜通線 | sakuradori
+    鶴舞線 | tsurumai
+  仙台市地下鉄
+    東西線 (仙台) | tozaisendai
+    南北線 (仙台) | nanboku
+  横浜市営地下鉄
+    グリーンライン | greenhama
+  京都市営地下鉄
+    烏丸線 | karasuma
 新幹線
   東海道新幹線 | tokaidoshinkansen
   山陽新幹線 | sanyoshinkansen
@@ -135,4 +322,18 @@ JR
   秋田新幹線 | akitashinkansen
 世界
   マレーシア
+    Express Rail Link
+      KLIAトランジット | kliatransit
+    RapidKL
+      KLモノレール | klmonorail
+    Malaysia Rapid Transit
+      カジャン線 | kajang
+      プトラジャヤ線 | putrajaya
+    Malaysia Airports
+      エアロトレイン (クアラルンプール) | aerotrain_klia
   フィンランド
+    VR Group
+      フィンランド本線
+        ヘルシンキ・リーヒマキ線 | helsinki-riihimaki
+    Helsinki commuter rail
+      リングレール線 | ringrail
