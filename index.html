@@ -5,8 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>駅名標を愛する会</title>
 <meta name="description" content="世界中すべての駅名標掲載を目標に、駅名標の写真を集めて掲載するサイト。">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="駅名標を愛する会">
+<meta property="og:title" content="駅名標を愛する会">
+<meta property="og:description" content="世界中すべての駅名標掲載を目標に、駅名標の写真を集めて掲載するサイト。">
+<meta property="og:url" content="https://saltshio.github.io/ekiaikai/">
+<meta property="og:image" content="https://saltshio.github.io/ekiaikai/apple-touch-icon.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="駅名標を愛する会">
 <link rel="stylesheet" href="style.css?v=20261223-4">
 </head>
 <body>
@@ -21,7 +34,7 @@
   <h1 class="pivot-title">駅名標を愛する会</h1>
   <p class="notice">多くの画像を使用します。Wi-Fi環境での閲覧を強く推奨します。</p>
   <p class="lead">世界中すべての駅名標掲載を目標に、2025年から始まった写真掲載サイトです。
-  駅名標のほか、バス停や駅の料金表なども収集しています。写真の提供も受け付けています（4:3比率を強く推奨）。</p>
+  駅名標のほか、バス停や駅の料金表なども収集しています。写真の提供も受け付けています（縦横比はそのまま表示されます）。</p>
   <p class="lead" id="boot-status">読み込み中です…</p>
   <noscript><p class="lead">このサイトの表示にはJavaScriptが必要です。ブラウザの設定でJavaScriptを有効にしてください。</p></noscript>
 </main>
@@ -30,6 +43,7 @@
 </footer>
 <script src="parser.js?v=20261223-4"></script>
 <script src="app.js?v=20261223-4"></script>
+<script src="pwa.js"></script>
 <script>
 /* parser.js / app.js が読み込めなかった場合の見張り。
    正常時は app.js が window.__ekimeihyoStarted を立てる。 */
