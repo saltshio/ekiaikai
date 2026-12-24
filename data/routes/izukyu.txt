@@ -1,0 +1,20 @@
+title: 伊豆急行線
+description: 伊豆の東側を縦断する路線。
+  関東エリア...？
+
+station: 稲梓駅
+photos: IMG_20260502_110522.jpg IMG_20260502_110556.jpg
+number: IZ14
+comment:
+とんでもない秘境駅。
+
+station: 蓮台寺駅
+photos: IMG_20260503_090500.jpg IMG_20260503_090608.jpg IMG_20260503_090619.jpg IMG_20260503_090720.jpg
+number: IZ15
+
+station: 伊豆急下田駅
+photos: IMG_20260504_110226.jpg IMG_20260504_110607.jpg IMG_20260504_110614.jpg
+number: IZ16
+transfers: shimoda
+comment:
+終点。

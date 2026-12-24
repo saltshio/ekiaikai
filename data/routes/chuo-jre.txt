@@ -1,0 +1,152 @@
+title: 中央東線 / 中央線 (快速)
+description: 中央本線の東半分。
+
+station: 東京駅
+photos: IMG_20260913_142434.jpg
+number: JC 01
+transfers: yamanote keto tokaido-jre tohoku joban yokosuka sobu keiyo marunouchi tozaitokyo tokaidoshinkansen tohokushinkansen
+comment:
+起点。...ではない。
+
+station: 神田駅
+photos: IMG_20260913_095851.jpg
+number: JC 02
+transfers: yamanote keto ginza
+comment:
+本当の起点。東京～神田は東北本線なんだよね...
+
+station: 万世橋駅
+photos: manseibasi.jpg@まばしぇき
+comment:
+(多分)日本一有名な廃駅。ほぼ秋葉原。
+
+station: 御茶ノ水駅
+photos: IMG_20260913_100443.jpg IMG_20260913_100444.jpg
+number: JC 03
+transfers: chuo-local sobu-local marunouchi chiyoda
+comment:
+丸ノ内線で有名なあの橋はここにある。
+
+station: 四ツ谷駅
+photos: IMG_20260913_103622.jpg
+number: JC 04
+transfers: chuo-local nanbokutokyo marunouchi
+comment:
+なぜか地下鉄よりも標高が低い位置にある。
+
+station: 新宿駅
+photos: IMG_20250622_121338660_HDR.jpg
+number: JC 05
+transfers: yamanote saikyo chuo-local marunouchi keio keionew odawara toeishinjuku oedo shonan
+comment:
+起点②。この手前の代々木駅で山手線に入る。
+
+station: 中野駅
+photos: IMG_20260730_121749.jpg
+number: JC 06
+transfers: chuo-local tozaitokyo
+
+station: 高円寺駅
+photos: IMG_20260730_121239.jpg
+number: JC 07
+transfers: chuo-local
+comment:
+杉並三駅に突入してしまう。
+
+station: 阿佐ヶ谷駅
+photos: IMG_20260730_115626.jpg
+number: JC 08
+transfers: chuo-local
+comment:
+姉妹。
+
+station: 荻窪駅
+photos: IMG_20260730_113806.jpg
+number: JC 09
+transfers: chuo-local marunouchi
+
+station: 西荻窪駅
+photos: IMG_20260730_111601.jpg IMG_20260730_111632.jpg
+number: JC 10
+transfers: chuo-local
+comment:
+商店街が有名(らしい)。
+
+station: 吉祥寺駅
+photos: IMG_20260730_110203.jpg
+number: JC 11
+transfers: chuo-local inokashira
+comment:
+おしゃれな街のイメージ。
+
+station: 武蔵小金井駅
+photos: IMG_20260730_104330.jpg
+number: JC 15
+comment:
+小金井市っていまいちパッとしない気がする。
+
+station: 西国分寺駅
+photos: IMG_20260730_103018.jpg
+number: JC 17
+transfers: musashino
+comment:
+武蔵野線との交点。
+
+station: 立川駅
+photos: IMG_20250622_124052440_HDR.jpg
+number: JC 19
+transfers: ome nanbu tamamonorail
+comment:
+青梅線と分離していく。多摩中央部の中心ってイメージ。
+
+station: 八王子駅
+photos: IMG_20250720_130428009_HDR.jpg
+number: JC 22
+transfers: yokohama hachiko keio
+comment:
+八王子ラーメン。
+
+station: 相模湖駅
+photos: IMG_20261107_214937.jpg IMG_20261107_215439.jpg IMG_20261107_214747.jpg
+number: JC 25
+comment:
+神奈川県相模原市緑区に突入。
+ここで温泉に入った。
+
+station: 石和温泉駅
+photos: IMG_20261107_180430.jpg IMG_20261107_181131.jpg IMG_20261107_180406.jpg
+number: CO 41
+comment:
+有名な温泉地。笛吹市。
+
+station: 酒折駅
+photos: IMG_20261107_174437.jpg IMG_20261107_174438_1.jpg IMG_20261107_174628.jpg
+number: CO 42
+comment:
+高麗川みたいな構造をしている。学生が多かった。
+
+station: 甲府駅
+photos: IMG_20261107_171841.jpg IMG_20261107_171836.jpg
+number: CO 43
+transfers: minobu
+comment:
+山梨県庁がある。甲斐国の国府だから甲府。
+
+station: 竜王駅
+photos: IMG_20261107_155514.jpg IMG_20261107_155123.jpg
+number: CO 44
+
+station: 韮崎駅
+photos: IMG_20261107_140616.jpg IMG_20261107_140626.jpg IMG_20261107_140704.jpg IMG_20261107_140920.jpg IMG_20261107_140929.jpg
+number: CO 46
+
+station: 小淵沢駅
+photos: IMG_20261107_131746.jpg IMG_20261107_132100.jpg IMG_20261107_131554.jpg
+number: CO 51
+transfers: koumi
+comment:
+駅構造をもっとマシにできなかったのだろうか？
+
+station: 富士見駅
+photos: IMG_20261107_123140.jpg IMG_20261107_123331.jpg IMG_20261107_123058.jpg IMG_20261107_123219.jpg IMG_20261107_123531.jpg
+number: CO 53

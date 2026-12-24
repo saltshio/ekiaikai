@@ -211,7 +211,7 @@ JR
     東北地方
       青い森鉄道線 | aoimori
       弘南鉄道
-        弘南線
+        弘南線 | kounan
     関東地方
       江ノ島電鉄線 | enoden
       大洗鹿島線 | oaraikashima
