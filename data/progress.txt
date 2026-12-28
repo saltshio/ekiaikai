@@ -1,0 +1,12 @@
+ishikawa 7 19
+kliatransit 3 6
+klmonorail 1 11
+toyama 1 23
+aonami 1 11
+aerotrain_klia 1 3
+osakahigashi 3 15
+kajang 1 30
+greenhama 5 10
+shinano 3 20
+tx 4 20
+fukui 4 20
