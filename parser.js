@@ -6,6 +6,16 @@
 
      title: 東海道本線
      description: 東京から神戸までを結ぶ、日本の大動脈。
+     total: 67
+       （路線の駅総数。達成率ページで使う。任意）
+     collected: 12
+       （収集済みの駅数を手入力したいときだけ書く。任意。
+         書かなければ「写真のある駅の数」から自動集計される）
+     cover: hondoji.jpg | 本土寺 | 千葉県松戸市 | 提供者名
+     cover: river.jpg | ○○川 | ○○県○○市
+       （扉絵。複数行書けて、スワイプで切り替わる。
+         「写真ファイル名 | スポット名 | 所在地 | 提供者（任意）」。
+         スポット名以降は省略可。扉絵写真は photos/cover/ に置く）
 
      station: 東京
      photos: tokyo1.jpg@撮影者A tokyo2.jpg@撮影者B tokyo3.jpg
@@ -92,14 +102,114 @@ const EkimeihyoData = (() => {
     return st;
   }
   function normalizeRoute(route) {
-    if (route && Array.isArray(route.stations)) route.stations.forEach(normalizeStation);
+    if (!route) return route;
+    if (Array.isArray(route.stations)) route.stations.forEach(normalizeStation);
+    else route.stations = [];
+    route.covers = (route.covers || []).map(c =>
+      typeof c === "string" ? parseCover(c)
+        : { file: normalizeCoverFile(c.file), spot: String(c.spot || ""),
+            place: String(c.place || ""), provider: String(c.provider || "") }
+    ).filter(c => c.file);
+    route.totalStations = toCount(route.totalStations);
+    route.collectedStations = toCount(route.collectedStations);
     return route;
+  }
+
+  /* 数値入力を読む: 全角数字・「駅」付き・カンマ入りでも受ける。読めなければ null */
+  function toCount(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const s = String(value).replace(/[０-９]/g, c => "０１２３４５６７８９".indexOf(c))
+      .replace(/[,，\s]/g, "").replace(/駅$/, "");
+    if (!/^\d+$/.test(s)) return null;
+    return parseInt(s, 10);
+  }
+
+  /* 扉絵写真は photos/cover/ フォルダ内だけを参照する。
+     データにはファイル名だけを書くのが基本だが、cover/hondoji.jpg や
+     photos/cover/hondoji.jpg、photos/hondoji.jpg、他フォルダを指す書き方でも、
+     最後のファイル名部分だけを取り出して photos/cover/ 配下として扱う。
+     これにより参照先が二重になったり、cover フォルダの外を指したりしない。 */
+  function normalizeCoverFile(value) {
+    let file = String(value || "").trim()
+      .replace(/^["'「『]|["'」』]$/g, "")
+      .replace(/\\/g, "/")
+      .replace(/[?#].*$/, "");
+    file = file.split("/").filter(Boolean).pop() || "";
+    return file.trim();
+  }
+  function coverPhotoPath(value) {
+    const file = normalizeCoverFile(value);
+    return file ? "photos/cover/" + file : "";
+  }
+
+  /* 扉絵1行を読む: 「ファイル名 | スポット名 | 所在地 | 提供者」。
+     区切りは | ・ ｜ ・タブ。スポット名以降は省略可。
+     ファイル名だけの行や、提供者を @名前 で付けた形（file.jpg@提供者）も受ける。 */
+  function parseCover(value) {
+    const parts = String(value || "").split(/[|｜\t]/).map(s => s.trim());
+    let file = parts[0] || "";
+    let provider = parts[3] || "";
+    const token = parsePhotoToken(file);
+    if (token.photographer) { file = token.file; if (!provider) provider = token.photographer; }
+    return { file: normalizeCoverFile(file), spot: parts[1] || "", place: parts[2] || "", provider };
+  }
+  function formatCover(cover) {
+    if (!cover || !normalizeCoverFile(cover.file)) return "";
+    const parts = [normalizeCoverFile(cover.file), cover.spot || "", cover.place || "", cover.provider || ""];
+    while (parts.length > 1 && !parts[parts.length - 1]) parts.pop();
+    return parts.join(" | ");
+  }
+
+  /* 路線の達成率を計算する。
+     collected: 手入力（collectedStations）があればそれ、無ければ写真のある駅数。
+     total: 駅総数。未入力なら null（達成率は出せない）。
+     percent: total があるときだけ数値。100を超えたら入力ミスの目安としてそのまま返す。 */
+  function routeProgress(route) {
+    const r = route || {};
+    const stations = Array.isArray(r.stations) ? r.stations : [];
+    const auto = stations.filter(st => (st.photos || []).some(p =>
+      (typeof p === "string" ? p : p && p.file))).length;
+    const manual = toCount(r.collectedStations);
+    const collected = manual !== null ? manual : auto;
+    const total = toCount(r.totalStations);
+    const percent = total !== null && total > 0 ? Math.round(collected / total * 1000) / 10 : null;
+    return { collected, total, percent, auto, manual: manual !== null };
+  }
+
+  /* 達成率の専用ファイル（data/progress.txt）を読む。
+     路線ファイルがまだ無い路線でも総数を入れておけるよう、別ファイルでも書ける。
+     1行1路線。次のどれでも読める:
+       tokaido 12 67
+       tokaido | 12 | 67
+       tokaido: 12/67
+       tokaido 67        （数値1つだけなら駅総数として扱う）
+     空行と # // ! で始まるコメント行は読み飛ばす。
+     戻り値: { データベース名: {collected, total} }（読めない側は null） */
+  function parseProgress(text) {
+    const map = {};
+    for (const raw of String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n")) {
+      const line = raw.trim();
+      if (!line || line.startsWith("#") || line.startsWith("//") || line.startsWith("!")) continue;
+      const m = line.match(/^([A-Za-z0-9._-]+)\s*(?:[:：|｜\t ]\s*)?(.*)$/);
+      if (!m) continue;
+      const nums = (m[2].match(/[0-9０-９]+/g) || []).map(toCount).filter(n => n !== null);
+      if (!nums.length) continue;
+      map[m[1]] = nums.length >= 2
+        ? { collected: nums[0], total: nums[1] }
+        : { collected: null, total: nums[0] };
+    }
+    return map;
   }
 
   /* ラベル行かどうか判定する。戻り値 {label, value} か null */
   const KEY_ALIASES = {
     title: "路線名", route: "路線名", "路線名": "路線名",
     description: "説明", desc: "説明", "説明": "説明",
+    total: "駅総数", totalstations: "駅総数", stations_total: "駅総数",
+    "駅総数": "駅総数", "総駅数": "駅総数", "全駅数": "駅総数",
+    collected: "収集済み", collectedstations: "収集済み",
+    "収集済み": "収集済み", "収集数": "収集済み", "掲載数": "収集済み",
+    cover: "扉絵", covers: "扉絵", hero: "扉絵", "扉絵": "扉絵", "背景": "扉絵",
     station: "駅名", name: "駅名", "駅名": "駅名",
     photos: "写真", photo: "写真", images: "写真", "写真": "写真",
     photographer: "撮影者", credit: "撮影者", "撮影者": "撮影者",
@@ -108,7 +218,7 @@ const EkimeihyoData = (() => {
     comment: "コメント", "コメント": "コメント"
   };
   function matchLabel(line) {
-    const m = line.match(/^\s*[-・]?\s*(title|route|description|desc|station|name|photos?|images|photographer|credit|numbers?|transfers?|comment|路線名|説明|駅名|写真|撮影者|駅番号|乗り換え|乗換|コメント)\s*[:：]\s*(.*)$/i)
+    const m = line.match(/^\s*[-・]?\s*(title|route|description|desc|totalstations|stations_total|total|collectedstations|collected|covers?|hero|station|name|photos?|images|photographer|credit|numbers?|transfers?|comment|路線名|説明|駅総数|総駅数|全駅数|収集済み|収集数|掲載数|扉絵|背景|駅名|写真|撮影者|駅番号|乗り換え|乗換|コメント)\s*[:：]\s*(.*)$/i)
            || line.match(/^\s*[-・]?\s*(station|駅名)\s+(.+)$/i);
     if (!m) return null;
     return { label: KEY_ALIASES[m[1].toLowerCase()] || KEY_ALIASES[m[1]], value: m[2].trim() };
@@ -120,7 +230,8 @@ const EkimeihyoData = (() => {
 
   /* ---------- 路線ファイルを読む ---------- */
   function parseRoute(text) {
-    const route = { title: "", description: "", stations: [] };
+    const route = { title: "", description: "", stations: [],
+                    totalStations: null, collectedStations: null, covers: [] };
     const descLines = [];
     let cur = null;        // 編集中の駅
     let inComment = false; // コメント本文の中か
@@ -141,7 +252,10 @@ const EkimeihyoData = (() => {
       }
 
       const hit = matchLabel(line);
-      if (hit) {
+      /* コメント本文の中では、路線レベルのラベル（扉絵など）は本文として扱う。
+         扉絵・総数などは駅ブロックの前（またはコメントの外）に書く前提 */
+      const routeLevel = hit && ["路線名", "説明", "駅総数", "収集済み", "扉絵"].includes(hit.label);
+      if (hit && !(inComment && routeLevel)) {
         const { label, value } = hit;
         if (label === "駅名") {
           cur = newStation(value);
@@ -152,6 +266,17 @@ const EkimeihyoData = (() => {
         if (label === "路線名") { route.title = value; inComment = false; continue; }
         if (label === "説明") {
           if (value) descLines.push(value);
+          inComment = false;
+          continue;
+        }
+        if (label === "駅総数") { route.totalStations = toCount(value); inComment = false; continue; }
+        if (label === "収集済み") { route.collectedStations = toCount(value); inComment = false; continue; }
+        if (label === "扉絵") {
+          /* 1行に複数枚は ; 区切りでも書ける。1行1枚が基本 */
+          for (const part of value.split(/[;；]/)) {
+            const cover = parseCover(part);
+            if (cover.file) route.covers.push(cover);
+          }
           inComment = false;
           continue;
         }
@@ -188,6 +313,12 @@ const EkimeihyoData = (() => {
     const out = [];
     out.push("title: " + (route.title || ""));
     if (route.description) out.push("description: " + route.description.replace(/\n/g, "\n  "));
+    if (toCount(route.totalStations) !== null) out.push("total: " + toCount(route.totalStations));
+    if (toCount(route.collectedStations) !== null) out.push("collected: " + toCount(route.collectedStations));
+    for (const cover of route.covers || []) {
+      const line = formatCover(typeof cover === "string" ? parseCover(cover) : cover);
+      if (line) out.push("cover: " + line);
+    }
     for (const st of route.stations) {
       out.push("");
       out.push("station: " + (st.name || ""));
@@ -320,7 +451,7 @@ const EkimeihyoData = (() => {
     return leaves;
   }
 
-  return { splitList, parsePhotoToken, parsePhotos, formatPhoto, photoPhotographer, normalizeStation, normalizeRoute, parseRoute, serializeRoute, parseIndex, serializeIndex, flattenIndex, serializeIndexRows, newStation, resolveTransfer, collectLeaves };
+  return { splitList, parsePhotoToken, parsePhotos, formatPhoto, photoPhotographer, normalizeStation, normalizeRoute, parseRoute, serializeRoute, parseIndex, serializeIndex, flattenIndex, serializeIndexRows, newStation, resolveTransfer, collectLeaves, toCount, parseCover, formatCover, routeProgress, parseProgress, normalizeCoverFile, coverPhotoPath };
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = EkimeihyoData;

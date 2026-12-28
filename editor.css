@@ -90,3 +90,20 @@
 .photo-row .pcredit{flex:1}
 .photo-row .iconbtn{flex:none;width:2rem;height:2rem}
 .photo-actions{display:flex;gap:.5rem;margin-top:.5rem}
+
+.station-card.dragover{outline:3px dashed var(--accent);outline-offset:-3px}
+.photo-status{color:var(--accent2)}
+.photo-actions{flex-wrap:wrap}
+
+/* 駅総数・収集済み（達成率用）と扉絵カード */
+.numrow{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.cover-card{background:var(--panel);padding:1.1rem 1.2rem .4rem;margin-bottom:1rem;border-left:6px solid var(--accent3)}
+.cover-card .cardhead{display:flex;align-items:center;gap:.5rem;margin-bottom:.8rem}
+.cover-card .cardhead .num{font-size:1.15rem;font-weight:200;color:var(--muted);margin-right:auto}
+.cover-card.dragover{outline:3px dashed var(--accent3);outline-offset:-3px}
+.cover-file-row{display:flex;gap:.5rem;align-items:flex-start}
+.cover-file-row .field{flex:1}
+.cover-file-row .btn{margin-top:1.55rem}
+#preview .preview-hero{height:260px}
+#preview .cover-title span{font-size:2rem}
+@media (max-width:900px){ .numrow{grid-template-columns:1fr} }

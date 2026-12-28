@@ -20,14 +20,16 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="駅名標を愛する会">
-<link rel="stylesheet" href="style.css?v=20261223-4">
+<link rel="stylesheet" href="style.css?v=20261228-2">
 </head>
 <body>
 <header id="topbar">
   <a id="sitetitle" href="#/">駅名標を愛する会</a>
   <nav id="topnav" aria-label="メインナビゲーション"></nav>
+  <button id="start-open" aria-label="スタートメニューを開く" title="スタートメニュー"><span class="start-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></span>スタート</button>
 </header>
 <div id="drilldown" hidden></div>
+<div id="startmenu" hidden role="dialog" aria-label="スタートメニュー"></div>
 <main id="app" tabindex="-1">
   <!-- JSが動かなくても真っ白にならないための静的な初期表示。
        読み込みが終わると app.js がこの中身を置き換える。 -->
@@ -40,9 +42,14 @@
 </main>
 <footer id="sitefooter">
   <p>駅名標を愛する会 -ekiaikai- | since 2025.09.07 / from Matsudo, Chiba, Japan</p>
+  <nav class="footer-links" aria-label="関連サイト">
+    <a href="https://sites.google.com/view/ekimeihyo-love/" target="_blank" rel="noopener">旧サイト</a>
+    <a href="https://sites.google.com/view/ekiaikai-kaku/" target="_blank" rel="noopener">架空支部</a>
+    <a href="https://sites.google.com/view/busstop-love/" target="_blank" rel="noopener">バス停を愛する会</a>
+  </nav>
 </footer>
-<script src="parser.js?v=20261223-4"></script>
-<script src="app.js?v=20261223-4"></script>
+<script src="parser.js?v=20261228-2"></script>
+<script src="app.js?v=20261228-2"></script>
 <script src="pwa.js"></script>
 <script>
 /* parser.js / app.js が読み込めなかった場合の見張り。

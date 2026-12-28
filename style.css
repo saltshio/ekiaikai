@@ -7,6 +7,8 @@
   --accent2:#60a917;
   --accent3:#d80073;
   --accent4:#fa6800;
+  --accent5:#6a00ff;
+  --accent6:#008a8a;
   --line:#333;
   --panel:#111;
 }
@@ -34,6 +36,58 @@ button{font:inherit;background:none;border:none;color:var(--fg);cursor:pointer;p
 }
 #topnav button:hover{color:var(--fg)}
 #topnav button.active{color:var(--fg);border-bottom-color:var(--accent)}
+/* 上部バーの右端: スタートメニュー（Windows 8.1風タイル画面）を開くボタン */
+#start-open{
+  margin-left:auto;display:flex;align-items:center;gap:.55rem;flex:none;
+  font-size:1.15rem;font-weight:200;letter-spacing:.06em;color:var(--muted);
+  padding:.35rem .2rem;
+}
+#start-open:hover{color:var(--fg)}
+.start-grid{display:grid;grid-template-columns:repeat(2,9px);gap:3px}
+.start-grid i{display:block;width:9px;height:9px;background:var(--accent)}
+.start-grid i:nth-child(2){background:var(--accent2)}
+.start-grid i:nth-child(3){background:var(--accent3)}
+.start-grid i:nth-child(4){background:var(--accent4)}
+
+/* スタートメニュー: 全画面のタイル画面。目次から生成される */
+body.start-open{overflow:hidden}
+#startmenu{
+  position:fixed;inset:0;z-index:50;background:#0a0a0a;overflow-y:auto;
+  padding:1.6rem 2.5rem 3rem;
+}
+.start-head{display:flex;align-items:baseline;justify-content:space-between}
+.start-title{font-size:2.6rem;font-weight:200;letter-spacing:.04em}
+.start-close{font-size:1.8rem;font-weight:200;color:var(--muted);padding:.2rem .6rem}
+.start-close:hover{color:var(--fg)}
+.start-crumbs{color:var(--muted);font-size:.95rem;margin-top:.6rem;letter-spacing:.05em}
+.start-parent{
+  font-size:2.6rem;font-weight:200;letter-spacing:.04em;display:block;text-align:left;
+  margin:.2rem 0 1.2rem;color:var(--fg);
+}
+.start-parent:hover{color:var(--accent)}
+.start-parent .back{color:var(--accent);font-size:1.8rem;margin-right:.6rem}
+.start-groups{display:flex;flex-wrap:wrap;gap:2.6rem;align-items:flex-start;margin-top:1.6rem}
+.start-group h2{
+  font-size:1rem;font-weight:400;color:var(--muted);letter-spacing:.2em;margin:0 0 .7rem;
+}
+.start-tiles{
+  display:grid;grid-template-columns:repeat(2,150px);gap:8px;
+}
+.start-tile{
+  display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+  min-height:150px;padding:.8rem;text-align:left;color:#fff;width:100%;
+}
+.start-tile:hover{color:#fff;outline:3px solid #fff;outline-offset:-3px}
+.start-tile.wide{grid-column:span 2}
+.start-tile-name{font-size:1.35rem;font-weight:300;line-height:1.25;letter-spacing:.03em;word-break:break-all}
+.start-tile small{display:block;font-size:.8rem;font-weight:300;opacity:.9;margin-top:.2rem}
+.start-tile.c1{background:var(--accent)}
+.start-tile.c2{background:var(--accent2)}
+.start-tile.c3{background:var(--accent3)}
+.start-tile.c4{background:var(--accent4)}
+.start-tile.c5{background:var(--accent5)}
+.start-tile.c6{background:var(--accent6)}
+.start-empty{color:var(--muted);font-size:1.05rem}
 
 /* ドリルダウン */
 #drilldown{background:var(--panel);padding:1.2rem 2.5rem 1.8rem;margin-top:.6rem}
@@ -104,28 +158,94 @@ button{font:inherit;background:none;border:none;color:var(--fg);cursor:pointer;p
 .station .meta a:hover{text-decoration:underline}
 .station .meta .transfer-unregistered{border-bottom:1px dotted var(--muted)}
 
-/* カルーセル: 横幅はカラム幅に固定、縦は元画像の縦横比そのまま（切り抜き・引き伸ばしなし） */
-.carousel{position:relative;background:#1a1a1a}
-.carousel img{width:100%;height:auto;display:block}
+/* カルーセル: 横幅はカラム幅に固定、縦は元画像の縦横比そのまま（切り抜き・引き伸ばしなし）。
+   スワイプで切り替えられる。touch-action:pan-y で縦スクロールはブラウザに任せる */
+.carousel{position:relative;background:#1a1a1a;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.carousel img{width:100%;height:auto;display:block;pointer-events:none}
 .carousel .placeholder{
   width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;
   color:var(--muted);font-size:1rem;letter-spacing:.05em;text-align:center;padding:1rem;
 }
-/* 送りボタンは写真の高さ全体に伸ばす。高さが変わってもクリック位置がずれない */
-.carousel .navbtn{
-  position:absolute;top:0;bottom:0;
-  background:rgba(0,0,0,.35);color:#fff;font-size:1.6rem;line-height:1;
-  width:2.6rem;
+/* 切替ボタンと枚数表示は画像に重ねず、画像の真下の空きスペースに置く */
+.carousel-controls{
+  display:flex;align-items:center;gap:.8rem;margin-top:.45rem;
 }
-.carousel .navbtn:hover{background:var(--accent)}
-.carousel .prev{left:0}.carousel .next{right:0}
-.carousel .counter{
-  position:absolute;right:.6rem;bottom:.4rem;color:#fff;font-size:.85rem;
-  background:rgba(0,0,0,.55);padding:.05rem .5rem;
+.carousel-controls .navbtn{
+  background:#2a2a2a;color:#fff;font-size:1.5rem;line-height:1;
+  width:3rem;height:2.4rem;flex:none;
 }
+.carousel-controls .navbtn:hover{background:var(--accent)}
+.carousel-controls .counter{color:var(--muted);font-size:.95rem;min-width:3.2rem;text-align:center}
 .photographer{color:var(--muted);font-size:.9rem;margin:.5rem 0 0}
 
+/* 扉絵: 路線ページ最上部。写真全面＋中央に枠付き路線名＋下にスポット名・所在地・提供者。
+   旧サイトの見た目をMetro風に。スワイプで切り替えられる */
+.cover-wrap{margin:0 0 1.6rem}
+.cover-hero{
+  position:relative;height:clamp(300px,52vh,520px);background:#1a1a1a;overflow:hidden;
+  touch-action:pan-y;user-select:none;-webkit-user-select:none;
+}
+.cover-slide{position:absolute;inset:0;margin:0;display:none}
+.cover-slide.active{display:block}
+.cover-slide img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.cover-slide .placeholder{
+  width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);font-size:1rem;letter-spacing:.05em;text-align:center;padding:1rem;
+}
+/* 写真の上に文字が読めるよう、うっすら暗くする（グラデーションは使わない） */
+.cover-hero::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.28);pointer-events:none}
+.cover-title{
+  position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;
+  margin:0;padding:1rem;pointer-events:none;
+}
+.cover-title span{
+  border:3px solid #fff;padding:.35em .9em;color:#fff;text-align:center;
+  font-size:clamp(2rem,6.5vw,4.2rem);font-weight:200;letter-spacing:.06em;line-height:1.2;
+  background:rgba(0,0,0,.18);
+}
+.cover-caption{
+  position:absolute;left:0;right:0;bottom:0;z-index:2;text-align:center;
+  padding:.7rem 1rem;color:#fff;pointer-events:none;
+}
+.cover-caption span{display:block;line-height:1.45}
+.cover-spot{font-size:1.15rem;font-weight:300;letter-spacing:.05em}
+.cover-place{font-size:.95rem;opacity:.92}
+.cover-provider{font-size:.85rem;opacity:.85}
+.cover-controls{justify-content:flex-end}
+
+/* 達成率: プログレスバー風（Metroフラット） */
+.progress-bar{
+  display:block;height:14px;background:#2a2a2a;position:relative;
+}
+.progress-bar i{display:block;height:100%;background:var(--accent)}
+.progress-bar.done i{background:var(--accent2)}
+.progress-bar.half i{background:var(--accent)}
+.progress-bar.some i{background:var(--accent4)}
+.progress-bar.zero i,.progress-bar.none i{background:transparent}
+.route-progress{
+  display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin:.4rem 0 1.2rem;
+  font-size:1rem;color:#e6e6e6;
+}
+.route-progress .progress-bar{flex:0 1 320px}
+.route-progress a{color:var(--accent)}
+.route-progress a:hover{text-decoration:underline}
+.progress-tools{margin:1.4rem 0 1.8rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.progress-tools label{color:var(--muted);font-size:.95rem;display:flex;gap:.6rem;align-items:center}
+.progress-tools select{background:#fff;color:#000;border:none;padding:.5rem;font:inherit;font-size:.95rem}
+.progress-row{padding:.85rem 0;border-top:1px solid var(--line)}
+.progress-head{
+  display:flex;align-items:baseline;gap:1rem;flex-wrap:wrap;margin-bottom:.45rem;
+}
+.progress-name{font-size:1.45rem;font-weight:300}
+.progress-name:hover{color:var(--accent)}
+.progress-path{color:var(--muted);font-size:.88rem}
+.progress-num{margin-left:auto;font-size:1.05rem;white-space:nowrap}
+.progress-note{margin-top:2rem;font-size:1rem;color:var(--muted)}
+
 #sitefooter{padding:2rem 2.5rem 3rem;color:var(--muted);font-size:.9rem;letter-spacing:.04em}
+.footer-links{display:flex;gap:1.8rem;flex-wrap:wrap;margin-top:.6rem}
+.footer-links a{color:var(--muted);font-size:1rem}
+.footer-links a:hover{color:var(--accent)}
 
 @media (max-width:900px){
   #topbar{padding:1rem 1.2rem .4rem;gap:1.1rem}
@@ -136,4 +256,11 @@ button{font:inherit;background:none;border:none;color:var(--fg);cursor:pointer;p
   .tile{min-height:130px;font-size:1.5rem}
   .tile.wide{grid-column:span 1}
   #sitefooter{padding:1.5rem 1.2rem 2.5rem}
+  #startmenu{padding:1.1rem 1.2rem 2.5rem}
+  .start-title,.start-parent{font-size:2.1rem}
+  .start-groups{gap:1.8rem}
+  .start-tiles{grid-template-columns:repeat(2,minmax(130px,1fr));width:min(100%,340px)}
+  .start-tile{min-height:128px}
+  .cover-hero{height:clamp(240px,44vh,380px)}
+  .progress-num{margin-left:0}
 }
