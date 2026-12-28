@@ -216,7 +216,7 @@ JR
       江ノ島電鉄線 | enoden
       大洗鹿島線 | oaraikashima
       上信線 | joshin
-      湘南モノレール | shonan
+      湘南モノレール | syonan
       上毛線 | jomo
       小湊鐵道線 | kominato
       千葉都市モノレール
