@@ -1,0 +1,37 @@
+title: 信楽高原鐵道信楽線
+description: たぬき
+
+station: 貴生川駅
+photos: IMG_8081.jpg
+photographer: 匿名
+transfers: kusatsu oumi
+comment:
+起点。全線が甲賀市にある。
+
+station: 紫香楽宮跡駅
+photos: IMG_8097.jpg
+photographer: 匿名
+comment:
+貴生川との駅間がありえないくらい長い。
+
+station: 雲井駅
+photos: IMG_8098.jpg
+photographer: 匿名
+
+station: 勅使駅
+photos: IMG_8099.jpg
+photographer: 匿名
+comment:
+ものすごい難読。
+
+station: 玉桂寺前駅
+photos: IMG_8101.jpg
+photographer: 匿名
+comment:
+国鉄型だ！！！！！！！！！！
+
+station: 信楽駅
+photos: IMG_8106.jpg
+photographer: 匿名
+comment:
+終点。サンタたぬきかわいいねかわいいね...

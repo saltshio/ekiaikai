@@ -1,0 +1,18 @@
+title: 信越本線
+description: 並行在来線のせいで細切れにされてしまった。
+
+station: 高崎駅
+photos: IMG_20260505_145646.jpg
+transfers: takasaki hachiko joetsu joshin joetsushinkansen hokurikushinkansen
+comment:
+(群馬区間の)起点。
+
+station: 北高崎駅
+photos: IMG_20261226_092855.jpg IMG_20261226_092947.jpg IMG_20261226_093058_1.jpg
+comment:
+一応有人駅。
+
+station: 群馬八幡駅
+photos: IMG_20261226_094855.jpg IMG_20261226_094600_1.jpg IMG_20261226_094929.jpg IMG_20261226_095504_1.jpg
+comment:
+意外と豪華。

@@ -1,0 +1,23 @@
+title: 吾妻線
+description: 俺と温泉に行こう
+
+station: 渋川駅
+photos: IMG_20261227_202338.jpg
+transfers: joetsu
+comment:
+起点。謎のデザインになっている。
+
+station: 中之条駅
+photos: IMG_20261227_105824.jpg
+comment:
+中之条土木事務所のイメージ。
+
+station: 群馬原町駅
+photos: IMG_20261227_111540.jpg
+comment:
+さむい。
+
+station: 長野原草津口駅
+photos: IMG_20261227_130837.jpg@しお IMG_20261227_130903.jpg@しお IMG_20261227_130918.jpg@しお nagakusa1_moti.jpg@あさりもち nagakusa2_moti.jpg@あさりもち
+comment:
+草津温泉へはそこそこ遠い。あと寒い。

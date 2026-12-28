@@ -233,7 +233,7 @@ JR
       りんかい線 | rinkai
       わたらせ渓谷線 | watarase
     信越地方
-      上高地線
+      上高地線 | kamikochi
       しなの鉄道
         北しなの線 | kitashinano
         しなの鉄道線 | shinano
@@ -248,7 +248,7 @@ JR
         大雄山線 | daiyuzan
         駿豆線 | sunzu
       岳南電車 | gakunan
-      静岡清水線 | shizutetsu
+      静岡鉄道 | shizutetsu
       豊鉄
         豊鉄渥美線 | atsumi
         豊鉄市内線 | toyohashi
@@ -261,6 +261,7 @@ JR
         大阪モノレール線 | osakamonorail
       京都丹後鉄道
         宮福線 | miyafuku
+      信楽高原鐵道 | shigaraki
       阪堺電車
         阪堺線 | hankai
         上町線 | uemachi
@@ -335,5 +336,5 @@ JR
     VR Group
       フィンランド本線
         ヘルシンキ・リーヒマキ線 | helsinki-riihimaki
-    Helsinki commuter rail
+    Helsinki Commuter Rail
       リングレール線 | ringrail

@@ -1,0 +1,27 @@
+title: 上越線
+description: 新潟県上越地方の上越ではなく上州と越後の上越
+
+station: 高崎駅
+photos: IMG_20260505_145646.jpg IMG_20260505_154900.jpg IMG_20250429_193129763_MFNR.jpg IMG_20250429_193354226_MFNR.jpg
+transfers: takasaki hachiko shinetsu joshin joetsushinkansen hokurikushinkansen
+comment:
+起点。どうして両毛線と高崎線を編入できなかったのか？
+
+station: 高崎問屋町駅
+photos: IMG_20260505_144523.jpg
+
+station: 井野駅
+photos: IMG_20260505_144317.jpg
+
+station: 新前橋駅
+photos: IMG_20261225_133146.jpg IMG_20261225_132853.jpg
+transfers: ryoumou
+comment:
+両毛線の分岐点。
+地味。
+
+station: 渋川駅
+photos: IMG_20261227_202338.jpg IMG_20261227_203006.jpg IMG_20261227_203019.jpg IMG_20261227_203039.jpg
+transfers: agatsuma
+comment:
+吾妻線の分岐点。

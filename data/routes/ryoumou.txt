@@ -1,0 +1,12 @@
+title: 両毛線
+
+station: 新前橋駅
+photos: IMG_20261225_133138_1.jpg
+transfers: joetsu
+comment:
+起点。思ったより地味では...?
+
+station: 前橋駅
+photos: IMG_20261225_130608.jpg IMG_20250429_184031055_MFNR.jpg IMG_20250429_184038745_HDR.jpg
+comment:
+県庁所在地。車窓から県庁が見える。
