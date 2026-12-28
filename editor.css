@@ -49,13 +49,23 @@
 .transferrow .transfer-select:focus{outline:3px solid var(--accent)}
 .transferrow .btn{margin-top:1.55rem}
 
-/* 目次行 */
-.index-row{display:flex;gap:.4rem;align-items:center;margin-bottom:.35rem}
-.index-row input{background:#fff;color:#000;border:none;padding:.45rem .6rem;font:inherit;font-size:.98rem;font-weight:300}
+/* 目次行: 一段構成 [名前][ファイル名][←][→][↑][↓][+][☓] */
+#index-rows{overflow-x:auto;padding-bottom:.4rem}
+.index-row{
+  background:var(--panel);border-left:6px solid var(--accent);
+  padding:.55rem .6rem;margin-bottom:.55rem;min-width:33rem;
+}
+.index-main{
+  display:grid;gap:.4rem;align-items:center;
+  grid-template-columns:minmax(6.5rem,1.25fr) minmax(6.5rem,1fr) repeat(6,2.2rem);
+}
+.index-row input{
+  background:#fff;color:#000;border:none;padding:.45rem .6rem;
+  font:inherit;font-size:.98rem;font-weight:300;min-width:0;width:100%;
+}
 .index-row input:focus{outline:3px solid var(--accent)}
-.index-row .rname{flex:1;min-width:6rem}
-.index-row .rfile{width:9rem;font-family:Consolas,monospace;font-size:.9rem}
-.index-row .depth{color:var(--muted);width:1.4rem;text-align:center;font-size:.85rem}
+.index-row .rfile{font-family:Consolas,monospace;font-size:.9rem}
+.index-main .iconbtn{width:100%;height:2.2rem}
 
 /* プレビュー */
 .previewcol{position:sticky;top:1rem;min-width:0}

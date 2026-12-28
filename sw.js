@@ -22,7 +22,7 @@
  *   反映は次にページを開いたとき（PWAなら閉じて開き直したとき）。
  */
 
-const VERSION = "20261228-2";
+const VERSION = "20261228-6";
 const APP_CACHE = "ekiaikai-app-" + VERSION;
 const DATA_CACHE = "ekiaikai-data-" + VERSION;
 const PHOTO_CACHE = "ekiaikai-photos-" + VERSION;
@@ -36,15 +36,15 @@ const APP_SHELL = [
   "index.html",
   "editor.html",
   "style.css",
-  "style.css?v=20261228-2",
+  "style.css?v=20261228-6",
   "editor.css",
-  "editor.css?v=20261228-2",
+  "editor.css?v=20261228-6",
   "app.js",
-  "app.js?v=20261228-2",
+  "app.js?v=20261228-6",
   "editor.js",
-  "editor.js?v=20261228-2",
+  "editor.js?v=20261228-6",
   "parser.js",
-  "parser.js?v=20261228-2",
+  "parser.js?v=20261228-6",
   "pwa.js",
   "manifest.webmanifest",
   "favicon.png",

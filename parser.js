@@ -112,6 +112,9 @@ const EkimeihyoData = (() => {
     ).filter(c => c.file);
     route.totalStations = toCount(route.totalStations);
     route.collectedStations = toCount(route.collectedStations);
+    /* 旧自動保存に残った路線記号の項目は捨てる（機能廃止） */
+    delete route.symbol;
+    delete route.symbols;
     return route;
   }
 
@@ -204,6 +207,11 @@ const EkimeihyoData = (() => {
   /* ラベル行かどうか判定する。戻り値 {label, value} か null */
   const KEY_ALIASES = {
     title: "路線名", route: "路線名", "路線名": "路線名",
+    /* 廃止した路線記号の旧ラベルは、説明文やコメントに混ざらないよう読み飛ばす */
+    symbol: "読み飛ばし", mark: "読み飛ばし", sign: "読み飛ばし",
+    "路線記号": "読み飛ばし", "記号": "読み飛ばし",
+    symbolcolor: "読み飛ばし", symbol_color: "読み飛ばし", color: "読み飛ばし",
+    "路線記号色": "読み飛ばし", "記号色": "読み飛ばし", "路線カラー": "読み飛ばし",
     description: "説明", desc: "説明", "説明": "説明",
     total: "駅総数", totalstations: "駅総数", stations_total: "駅総数",
     "駅総数": "駅総数", "総駅数": "駅総数", "全駅数": "駅総数",
@@ -218,7 +226,7 @@ const EkimeihyoData = (() => {
     comment: "コメント", "コメント": "コメント"
   };
   function matchLabel(line) {
-    const m = line.match(/^\s*[-・]?\s*(title|route|description|desc|totalstations|stations_total|total|collectedstations|collected|covers?|hero|station|name|photos?|images|photographer|credit|numbers?|transfers?|comment|路線名|説明|駅総数|総駅数|全駅数|収集済み|収集数|掲載数|扉絵|背景|駅名|写真|撮影者|駅番号|乗り換え|乗換|コメント)\s*[:：]\s*(.*)$/i)
+    const m = line.match(/^\s*[-・]?\s*(title|route|symbolcolor|symbol_color|symbol|mark|sign|color|description|desc|totalstations|stations_total|total|collectedstations|collected|covers?|hero|station|name|photos?|images|photographer|credit|numbers?|transfers?|comment|路線名|路線記号色|路線記号|記号色|記号|路線カラー|説明|駅総数|総駅数|全駅数|収集済み|収集数|掲載数|扉絵|背景|駅名|写真|撮影者|駅番号|乗り換え|乗換|コメント)\s*[:：]\s*(.*)$/i)
            || line.match(/^\s*[-・]?\s*(station|駅名)\s+(.+)$/i);
     if (!m) return null;
     return { label: KEY_ALIASES[m[1].toLowerCase()] || KEY_ALIASES[m[1]], value: m[2].trim() };
@@ -254,7 +262,7 @@ const EkimeihyoData = (() => {
       const hit = matchLabel(line);
       /* コメント本文の中では、路線レベルのラベル（扉絵など）は本文として扱う。
          扉絵・総数などは駅ブロックの前（またはコメントの外）に書く前提 */
-      const routeLevel = hit && ["路線名", "説明", "駅総数", "収集済み", "扉絵"].includes(hit.label);
+      const routeLevel = hit && ["路線名", "読み飛ばし", "説明", "駅総数", "収集済み", "扉絵"].includes(hit.label);
       if (hit && !(inComment && routeLevel)) {
         const { label, value } = hit;
         if (label === "駅名") {
@@ -264,6 +272,7 @@ const EkimeihyoData = (() => {
           continue;
         }
         if (label === "路線名") { route.title = value; inComment = false; continue; }
+        if (label === "読み飛ばし") { inComment = false; continue; }
         if (label === "説明") {
           if (value) descLines.push(value);
           inComment = false;
@@ -341,8 +350,11 @@ const EkimeihyoData = (() => {
      例:
        JR線
          JR東日本
-           東海道本線 | tokaido
-     「東海道本線（tokaido）」の書き方も読める。 */
+           東海道線 | tokaido-east
+           山手線 | yamanote
+     「東海道本線（tokaido）」の書き方も読める。
+     廃止した路線記号の欄が3つ目等に残っていても、エラーにせず読み飛ばして
+     路線名とファイル名だけを正しく読む。 */
   function parseIndex(text) {
     const roots = [];
     const stack = [{ indent: -1, children: roots }];
@@ -352,6 +364,28 @@ const EkimeihyoData = (() => {
         .replace(/^["'「『]|["'」』]$/g, "")
         .replace(/^.*[\\/]/, "")
         .replace(/\.txt$/i, "");
+    }
+    const FILE_RE = /^[A-Za-z0-9._\\/-]+$/;
+    /* 欄からファイル名だけを取り出す。廃止した路線記号の欄
+       （「CA #f39800」「#0072bc」「💩」等）や、ファイル名の後ろに
+       記号が続く形（「tokaido-east CA #f39800」）が残っていても、
+       記号部分は無視してファイル名だけを返す。記号だけの欄は null。 */
+    function extractFile(field) {
+      const f = String(field || "").trim();
+      if (!f) return null;
+      const words = f.split(/\s+/).filter(Boolean);
+      const looksIgnoredOnly =
+        /^#/.test(f) ||
+        /\p{Extended_Pictographic}/u.test(f) && words.length <= 4 ||
+        (words.length === 2 && /^#[0-9a-fA-F]{3,8},?$/.test(words[1])) ||
+        /[,，、;；]/.test(f) && /#|rgb\(/i.test(f) && !/^[A-Za-z0-9._\\/-]+\s+\S+\s+#/.test(f.replace(/,/g, " "));
+      if (looksIgnoredOnly) return null;
+      const m = f.match(/^([A-Za-z0-9._\\/-]+)\s+(.+)$/);
+      if (m && /[#\p{Extended_Pictographic}]|[|｜、,，:：]/u.test(m[2])) {
+        return normalizeFile(m[1]) || null;
+      }
+      if (/^\S+\s+#[0-9a-fA-F]{3,8}$/.test(f)) return null;
+      return FILE_RE.test(f) ? (normalizeFile(f) || null) : null;
     }
     for (const raw0 of String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n")) {
       const trimmed = raw0.trim();
@@ -367,12 +401,49 @@ const EkimeihyoData = (() => {
       let body = trimmed.replace(/^[-・*•–—>]\s*/, "").trim();
       if (!body) continue;
       let file = null;
-      let m = body.match(/^(.*?)\s*[（(]\s*([A-Za-z0-9._\\/-]+)\s*[）)]\s*$/)
-           || body.match(/^(.*?)\s*[|｜]\s*([A-Za-z0-9._\\/-]+)\s*$/)
-           || body.match(/^(.*?)\s*[:：]\s*([A-Za-z0-9._\\/-]+)\s*$/)
-           || body.match(/^(.*?)\t+\s*([A-Za-z0-9._\\/-]+)\s*$/)
-           || body.match(/^(.*?)\s{2,}([A-Za-z0-9._\\/-]+)\s*$/);
-      if (m && m[1].trim()) { body = m[1].trim(); file = normalizeFile(m[2]) || null; }
+      /* | 区切り: 「名前 | ファイル名」が基本形。3つ目以降の欄
+         （廃止した路線記号など）は読み飛ばす。「名前 | 記号 | ファイル名」の
+         順で残っていても、ファイル名らしい欄を判別して読む。 */
+      const parts = body.split(/[|｜]/).map(x => x.trim());
+      if (parts.length >= 2 && parts[0]) {
+        body = parts[0];
+        const rest = parts.slice(1).filter(x => x !== "");
+        /* 名前側に旧来形でファイル名が付いている場合
+           （「中央線（chuo） | JC #f15a22」等）は、名前側からファイル名を
+           取り出し、| の後ろは全部読み飛ばす */
+        const head = body.match(/^(.*?)\s*[（(]\s*([A-Za-z0-9._\\/-]+)\s*[）)]\s*$/)
+                  || body.match(/^(.*?)\s*[:：]\s*([A-Za-z0-9._\\/-]+)\s*$/)
+                  || body.match(/^(.*?)\t+\s*([A-Za-z0-9._\\/-]+)\s*$/)
+                  || body.match(/^(.*?)\s{2,}([A-Za-z0-9._\\/-]+)\s*$/);
+        if (head && head[1].trim()) {
+          body = head[1].trim();
+          file = normalizeFile(head[2]) || null;
+        } else if (rest.length === 1) {
+          file = extractFile(rest[0]);
+        } else if (rest.length >= 2) {
+          const first = extractFile(rest[0]);
+          const last = extractFile(rest[rest.length - 1]);
+          if (first && !last) file = first;
+          else if (last && !first) file = last;
+          else if (first && last) {
+            /* どちらもファイル名らしい場合: 大文字だけの短い欄は
+               旧記号欄らしいので、もう一方をファイル名とする */
+            const symbolLike = x => /^[A-Z]{1,4}$/.test(String(x).trim());
+            file = (symbolLike(rest[0]) && !symbolLike(rest[rest.length - 1])) ? last : first;
+          }
+        }
+      } else {
+        /* 旧来の書き方: 名前（ファイル名）／名前: ファイル名／タブ区切り／空白2つ区切り。
+           ファイル名の後ろに旧記号が続いていても読み飛ばす */
+        let m = body.match(/^(.*?)\s*[（(]\s*([A-Za-z0-9._\\/-]+)\s*[）)]\s*(.*)$/)
+             || body.match(/^(.*?)\s*[:：]\s*([A-Za-z0-9._\\/-]+)\s*(.*)$/)
+             || body.match(/^(.*?)\t+\s*([A-Za-z0-9._\\/-]+)\s*(.*)$/)
+             || body.match(/^(.*?)\s{2,}([A-Za-z0-9._\\/-]+)\s*(.*)$/);
+        if (m && m[1].trim()) {
+          body = m[1].trim();
+          file = normalizeFile(m[2]) || null;
+        }
+      }
       /* 末尾の「:」「：」だけが付いた見出しも受ける */
       body = body.replace(/[:：]$/, "").trim();
       if (!body) continue;
@@ -411,9 +482,11 @@ const EkimeihyoData = (() => {
   /* 平らな行リストから目次テキストを作る */
   function serializeIndexRows(rows) {
     return rows
-      .filter(r => r.name.trim())
-      .map(r => "  ".repeat(Math.max(0, r.depth)) + r.name.trim() +
-                (r.file && r.file.trim() ? " | " + r.file.trim() : ""))
+      .filter(r => r.name && r.name.trim())
+      .map(r =>
+        "  ".repeat(Math.max(0, r.depth)) + r.name.trim() +
+          (r.file && r.file.trim() ? " | " + r.file.trim() : ""))
+
       .join("\n") + "\n";
   }
 

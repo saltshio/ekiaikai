@@ -552,16 +552,18 @@ function renderIndexForm(){
     const div = document.createElement("div");
     div.className = "index-row";
     div.style.marginLeft = (row.depth * 1.6) + "rem";
+    /* 一段構成: [名前][ファイル名][←][→][↑][↓][+][☓] */
     div.innerHTML = `
-      <span class="depth">${row.depth}</span>
-      <input class="rname" type="text" value="${esc(row.name)}" placeholder="名前">
-      <input class="rfile" type="text" value="${esc(row.file)}" placeholder="ファイル名">
-      <button class="iconbtn" data-act="out" title="階層を上げる">←</button>
-      <button class="iconbtn" data-act="in" title="階層を下げる">→</button>
-      <button class="iconbtn" data-act="up" title="上へ">↑</button>
-      <button class="iconbtn" data-act="down" title="下へ">↓</button>
-      <button class="iconbtn" data-act="add" title="下に行を追加">＋</button>
-      <button class="iconbtn danger" data-act="del" title="削除">✕</button>`;
+      <div class="index-main">
+        <input class="rname" type="text" value="${esc(row.name)}" placeholder="名前" title="名前（階層 ${row.depth}）">
+        <input class="rfile" type="text" value="${esc(row.file)}" placeholder="ファイル名" title="ファイル名">
+        <button class="iconbtn" data-act="out" title="階層を上げる">←</button>
+        <button class="iconbtn" data-act="in" title="階層を下げる">→</button>
+        <button class="iconbtn" data-act="up" title="上へ">↑</button>
+        <button class="iconbtn" data-act="down" title="下へ">↓</button>
+        <button class="iconbtn" data-act="add" title="下に行を追加">＋</button>
+        <button class="iconbtn danger" data-act="del" title="削除">✕</button>
+      </div>`;
     div.querySelector(".rname").addEventListener("input", e => { row.name = e.target.value; renderIndexPreview(); autosaveIndex(); });
     div.querySelector(".rfile").addEventListener("input", e => { row.file = e.target.value.trim(); renderIndexPreview(); autosaveIndex(); });
     div.querySelectorAll("[data-act]").forEach(btn => {
@@ -601,7 +603,7 @@ function autosaveIndex(){
 function restoreIndex(){
   try{
     const saved = JSON.parse(localStorage.getItem("ekimeihyo-editor-index") || "null");
-    if(Array.isArray(saved) && saved.length){ indexRows = saved; return true; }
+    if(Array.isArray(saved) && saved.length){ indexRows = saved.map(r => ({depth: r.depth || 0, name: r.name || "", file: r.file || ""})); return true; }
   }catch(e){}
   return false;
 }

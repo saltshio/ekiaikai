@@ -198,8 +198,9 @@ cover: plain.jpg
 ホーム
 JR線
   JR東日本
+    東海道線 | tokaido-east
+    奥羽本線 | ouu
     ○○線 | marumaru
-    △△線 | sankaku
 私鉄
 世界
 おまけ

@@ -113,7 +113,8 @@ function renderDrill(){
   for(const child of parent.children){
     const isLeaf = !!child.file;
     html += `<li><button class="item${isLeaf ? " leaf" : ""}" data-name="${esc(child.name)}">` +
-            esc(child.name) + (isLeaf ? "" : `<span class="arrow">›</span>`) + `</button></li>`;
+            esc(child.name) +
+            (isLeaf ? "" : `<span class="arrow">›</span>`) + `</button></li>`;
   }
   if(!parent.children.length) html += `<li class="empty">まだ登録がありません</li>`;
   html += "</ul>";
