@@ -1,5 +1,8 @@
 title: 上越線
 description: 新潟県上越地方の上越ではなく上州と越後の上越
+cover: akagijinja.jpg | 赤城神社 | 群馬県前橋市
+cover: housuiji.jpg | 佛光山 法水寺 | 群馬県渋川市
+cover: mizusawa.jpg | 水澤観音 | 群馬県渋川市
 
 station: 高崎駅
 photos: IMG_20260505_145646.jpg IMG_20260505_154900.jpg IMG_20250429_193129763_MFNR.jpg IMG_20250429_193354226_MFNR.jpg

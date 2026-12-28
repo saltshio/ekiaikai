@@ -1,4 +1,5 @@
 title: 奥羽本線
+cover: sannaimaruyama.jpg | 三内丸山遺跡 | 青森県青森市
 
 station: 四ツ小屋駅
 photos: IMG_20260811_174002.jpg IMG_20260811_174011.jpg

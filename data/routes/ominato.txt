@@ -1,4 +1,5 @@
 title: 大湊線
+cover: osorezan.jpg | 宇曽利山湖 | 青森県むつ市
 
 station: 陸奥横浜駅
 photos: IMG_20260809_104903.jpg IMG_20260809_104910.jpg IMG_20260809_105038.jpg

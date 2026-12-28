@@ -1,5 +1,6 @@
 title: 吾妻線
 description: 俺と温泉に行こう
+cover: yubatake.jpg | 草津温泉湯畑 | 群馬県吾妻郡草津町
 
 station: 渋川駅
 photos: IMG_20261227_202338.jpg
